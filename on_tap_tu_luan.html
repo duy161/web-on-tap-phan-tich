@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập 3 câu tự luận – Phân tích &amp; Thiết kế thuật toán</title>
+<style>
+:root{
+  --bg:#eef3f9; --card:#ffffff; --ink:#172434; --muted:#5a6b7e; --line:#d7e0ea;
+  --primary:#1d5fa8; --primary-dark:#134377; --primary-soft:#e8f1fb;
+  --green:#0f8a5f; --green-soft:#e6f6ee;
+  --red:#c0392b; --red-soft:#fdecea;
+  --amber:#a15c07; --amber-soft:#fff5e0;
+  --code:#b42318;
+  --mono:Consolas,"Cascadia Code",Menlo,monospace;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(16,36,60,.06),0 8px 24px rgba(16,36,60,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.62;font-size:15.5px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px}
+p{margin:8px 0}
+ul,ol{margin:6px 0 10px;padding-left:22px}
+li{margin:4px 0}
+b,strong{color:#0f2c4c}
+
+/* ---------- Hero ---------- */
+header.hero{background:linear-gradient(135deg,#0f3159 0%,#1d5fa8 55%,#2b7bc4 100%);color:#fff;padding:30px 0 22px}
+.eyebrow{margin:0;text-transform:uppercase;letter-spacing:1.6px;font-size:12px;font-weight:700;opacity:.8}
+header.hero h1{font-size:clamp(24px,3.4vw,35px);margin:6px 0 6px;line-height:1.18;color:#fff}
+header.hero .sub{margin:0 0 16px;font-size:15px;opacity:.92;max-width:780px}
+.progress-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:8px}
+#progressText{font-size:13.5px;font-weight:600;opacity:.95}
+.bar{flex:1 1 160px;max-width:280px;height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+#progressBar{height:100%;width:0;background:#4ade80;border-radius:99px;transition:width .25s}
+.done-row{display:flex;flex-wrap:wrap;gap:6px}
+.done-btn{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.done-btn:hover{background:rgba(255,255,255,.22)}
+.done-btn.done{background:#22c55e;border-color:#22c55e;color:#052e16}
+
+/* ---------- Tabs ---------- */
+.tabs-bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(16,36,60,.05)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 18px;max-width:1060px;margin:0 auto;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.tab:hover{border-color:var(--primary);color:var(--primary)}
+.tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ---------- Panels & cards ---------- */
+.panel{display:none;padding:6px 0 60px}
+.panel.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:16px 0;box-shadow:var(--shadow)}
+.card h2{font-size:19px;margin:0 0 10px;color:var(--primary-dark);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3{font-size:16px;margin:16px 0 8px;color:#173b63}
+.card.q{border-left:5px solid var(--primary)}
+.card.tool{border-left:5px solid var(--green)}
+.card.tool h2{color:#0d6b4a}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.2px;white-space:nowrap}
+.tag.blue{background:var(--primary-soft);color:var(--primary-dark)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.gray{background:#eef2f7;color:#475569}
+.statement{background:#f4f8fd;border:1px dashed #a9c7e8;border-radius:10px;padding:11px 14px;margin:8px 0}
+.statement .label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--primary);margin-bottom:2px}
+.note{font-size:14px;color:var(--muted)}
+.hint{font-size:13.5px;color:var(--muted);margin:6px 0}
+
+/* ---------- Inline code / pre ---------- */
+code{font-family:var(--mono);font-size:.92em;background:#f1f5f9;color:var(--code);padding:1px 5px;border-radius:5px;border:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{font-family:var(--mono);font-size:13px;background:#0f2233;color:#dbeafe;padding:13px 16px;border-radius:10px;overflow-x:auto;line-height:1.55;margin:10px 0}
+pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
+th{background:#e8f0fa;color:#173b63;font-weight:700}
+td.lbl,th.lbl{background:#f3f7fb;font-weight:700;white-space:nowrap}
+td.best{background:#fff3bf;font-weight:700}
+td.win{background:var(--green-soft);font-weight:700;color:#0b5e42}
+td.dim{color:#94a3b8}
+td.left,th.left{text-align:left}
+td.mcell{cursor:pointer;font-family:var(--mono);font-size:13px;transition:.1s}
+td.mcell:hover{background:#dbeafe}
+td.mcell.sel{outline:2px solid var(--primary);outline-offset:-2px;background:#dbeafe}
+td.mdiag{background:#f3f7fb;color:#94a3b8;font-family:var(--mono)}
+tr.rowhi td{background:#f0f7ff}
+
+/* ---------- Forms & buttons ---------- */
+label{font-size:12.5px;font-weight:700;color:var(--muted);display:block;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.6px}
+input[type=text],textarea,select{font-family:inherit;font-size:14.5px;border:1px solid #c3d0de;border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);width:100%}
+textarea{font-family:var(--mono);font-size:13.5px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid #9cc4ee;border-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--primary);background:var(--primary);color:#fff;font-weight:600;font-size:14px;padding:8px 15px;border-radius:9px;cursor:pointer;font-family:inherit;transition:.12s}
+.btn:hover{background:var(--primary-dark);border-color:var(--primary-dark)}
+.btn.ghost{background:#fff;color:var(--primary);border-color:#b9cfe8}
+.btn.ghost:hover{background:var(--primary-soft)}
+.btn.green{background:#12855d;border-color:#12855d}
+.btn.green:hover{background:#0c6748}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.chips .chips-label{font-size:12.5px;font-weight:700;color:var(--muted);margin-right:2px}
+.chip{border:1px solid var(--line);background:#f8fafc;color:#334155;font-size:13px;padding:5px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.12s}
+.chip:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.row .grow{flex:1 1 260px;min-width:0}
+.row .shrink{flex:0 0 auto}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:10px 0}
+
+/* ---------- Results ---------- */
+.result{border-radius:10px;padding:10px 14px;margin:10px 0;font-size:15px;background:var(--primary-soft);border:1px solid #bcd6f2}
+.result.good{background:var(--green-soft);border-color:#a9dec4}
+.result.bad{background:var(--red-soft);border-color:#f0b9b2}
+.result.warn{background:var(--amber-soft);border-color:#ecd09b}
+.result b{color:inherit}
+.arr{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.acell{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:48px;padding:3px 7px 5px}
+.acell .idx{font-size:11px;color:var(--muted)}
+.acell .val{font-family:var(--mono);font-weight:700;font-size:15px}
+.acell.in{background:#fff3bf;border-color:#d9a520;box-shadow:0 0 0 2px #fbe3a0 inset}
+.acell.in .idx{color:#8a5a00}
+
+/* ---------- Details / variants ---------- */
+details{border:1px solid var(--line);border-radius:11px;margin:9px 0;background:#fbfdff;overflow:hidden}
+details[open]{background:#fff;box-shadow:0 2px 8px rgba(16,36,60,.05)}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--primary-dark);list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--primary);font-size:13px;transition:transform .15s;flex:0 0 auto}
+details[open]>summary::before{transform:rotate(90deg)}
+summary:hover{background:var(--primary-soft)}
+.dbody{padding:6px 14px 12px;border-top:1px dashed var(--line)}
+.dbody>*:first-child{margin-top:8px}
+
+/* ---------- Greedy timeline & steps ---------- */
+.timeline{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;margin:10px 0}
+.timeline svg{min-width:640px;display:block}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.step{font-family:var(--mono);font-size:12.5px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:#f8fafc;color:#475569}
+.step.ok{background:var(--green-soft);border-color:#9fd9bb;color:#0b5e42}
+.step.no{background:#f8fafc;color:#94a3b8;text-decoration:line-through}
+
+/* ---------- MCM detail ---------- */
+.detail{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;font-size:14px}
+.detail .cand{font-family:var(--mono);font-size:12.8px;padding:4px 8px;border-radius:6px;margin:3px 0;background:#fff;border:1px solid #e5ebf2;overflow-wrap:anywhere}
+.detail .cand.win{background:var(--green-soft);border-color:#9fd9bb;font-weight:700;color:#0b5e42}
+
+/* ---------- Quiz ---------- */
+.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 2px rgba(16,36,60,.04)}
+.qtext{font-weight:600;margin-bottom:8px}
+.qtext .num{display:inline-block;background:var(--primary-soft);color:var(--primary-dark);font-weight:700;font-size:12.5px;padding:1px 8px;border-radius:999px;margin-right:6px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:9px;margin:6px 0;cursor:pointer;font-size:14.5px;font-family:inherit;color:var(--ink);transition:.12s;line-height:1.45}
+.opt:hover{border-color:var(--primary);background:var(--primary-soft)}
+.opt .letter{display:inline-block;font-weight:700;color:var(--primary);margin-right:6px}
+.opt.correct{background:var(--green-soft);border-color:var(--green)}
+.opt.correct .letter{color:var(--green)}
+.opt.wrong{background:var(--red-soft);border-color:var(--red)}
+.opt.wrong .letter{color:var(--red)}
+.opt:disabled{cursor:default}
+.opt:disabled:hover{background:#fff}
+.opt.correct:disabled:hover{background:var(--green-soft)}
+.opt.wrong:disabled:hover{background:var(--red-soft)}
+.exp{display:none;margin-top:8px;padding:9px 12px;border-left:4px solid var(--primary);background:#f4f8fd;border-radius:0 8px 8px 0;font-size:14px}
+.exp.show{display:block}
+
+/* ---------- Rules / lists ---------- */
+.rule{background:#fbfdff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin:9px 0}
+.rule h3{margin:0 0 4px;font-size:15.5px}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;color:var(--muted);font-size:13.5px;text-align:center}
+@media (max-width:640px){
+  body{font-size:15px}
+  .card{padding:14px 13px}
+  header.hero{padding:22px 0 18px}
+  .tabs{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Phân tích &amp; Thiết kế thuật toán · Ôn thi tự luận</p>
+    <h1>Ôn tập 3 câu tự luận</h1>
+    <p class="sub">Chia để trị · Quy hoạch động · Tham ăn — khuôn trả lời, bảng giá trị, công cụ chạy thử và đề mô phỏng.</p>
+    <div class="progress-row">
+      <span id="progressText">Đã ôn 0/3 câu</span>
+      <div class="bar" aria-hidden="true"><div id="progressBar"></div></div>
+      <div class="done-row">
+        <button class="done-btn" data-done="c1" type="button">Câu 1</button>
+        <button class="done-btn" data-done="c2" type="button">Câu 2</button>
+        <button class="done-btn" data-done="c3" type="button">Câu 3</button>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="tabs-bar">
+  <nav class="tabs" id="tabs" aria-label="Chọn phần ôn tập">
+    <button class="tab active" data-tab="c1" type="button">Câu 1 · Chia để trị</button>
+    <button class="tab" data-tab="c2" type="button">Câu 2 · Quy hoạch động</button>
+    <button class="tab" data-tab="c3" type="button">Câu 3 · Tham ăn</button>
+    <button class="tab" data-tab="de" type="button">Đề mô phỏng</button>
+    <button class="tab" data-tab="quiz" type="button">Trắc nghiệm nhanh</button>
+    <button class="tab" data-tab="loi" type="button">Lỗi hay gặp</button>
+  </nav>
+</div>
+<main class="wrap">
+
+<!-- ==================== CÂU 1 ==================== -->
+<section class="panel active" id="c1">
+  <div class="card q">
+    <h2><span class="tag blue">Câu 1 · 1 điểm</span> Đề mẫu</h2>
+    <div class="statement"><span class="label">Đề bài</span> Cho dãy <code>a</code>. Trọng lượng của một dãy con liên tiếp là tổng các phần tử của nó. <b>Nêu ý tưởng chia để trị</b> để tìm dãy con có trọng lượng lớn nhất trong các dãy con của <code>a</code>.</div>
+  </div>
+
+  <div class="card">
+    <h2>Khuôn trả lời (dùng cho mọi biến thể)</h2>
+    <ol>
+      <li><b>Chia</b> tại <code>mid = ⌊(l + r)/2⌋</code>. Dãy con tối ưu của <code>a[l..r]</code> thuộc đúng một trong ba loại: nằm hoàn toàn trong <code>a[l..mid]</code> (giá trị <code>wL</code>); nằm hoàn toàn trong <code>a[mid+1..r]</code> (giá trị <code>wR</code>); hoặc <b>vắt qua mid</b> (giá trị <code>wM</code>).</li>
+      <li><b>Trị</b> hai nửa bằng đệ quy để có <code>wL</code> và <code>wR</code>.</li>
+      <li><b>Kết hợp:</b> <code>wM = MaxLeft(l, mid) + MaxRight(mid+1, r)</code>, trong đó <code>MaxLeft</code> là tổng lớn nhất của các đoạn <b>kết thúc tại mid</b> (quét từ mid sang trái), <code>MaxRight</code> là tổng lớn nhất của các đoạn <b>bắt đầu tại mid+1</b> (quét từ mid+1 sang phải).</li>
+      <li><b>Cơ sở:</b> <code>w(l, l) = a[l]</code>. <b>Công thức:</b> <code>w(l, r) = max(wL, wR, wM)</code>.</li>
+      <li><b>Độ phức tạp:</b> <code>T(n) = 2T(n/2) + Θ(n)</code> (mỗi mức quét tổng cộng Θ(n)) → <code>T(n) = Θ(n log n)</code>.</li>
+    </ol>
+    <div class="result warn"><b>Bẫy:</b> <code>MaxLeft</code>/<code>MaxRight</code> phải là tổng của đoạn <b>dính</b> vào <code>mid</code>, không phải dãy con bất kỳ; khởi tạo phải là <code>−∞</code> nếu không cho phép dãy rỗng; đề hỏi "lấy ví dụ với 8 số" thì phải chỉ ra dãy con tối ưu.</div>
+  </div>
+
+  <div class="card tool">
+    <h2>Công cụ: chạy thử chia để trị &amp; Kadane</h2>
+    <label for="c1Input">Dãy số (cách nhau bởi dấu phẩy hoặc khoảng trắng, 2–16 số)</label>
+    <div class="row">
+      <div class="grow"><input type="text" id="c1Input" value="5, -2, 3, -1, 2, -8, 4, 1" autocomplete="off" spellcheck="false"></div>
+      <div class="shrink"><button class="btn green" id="c1Run" type="button">Chạy</button></div>
+    </div>
+    <div class="chips" id="c1Presets"><span class="chips-label">Bộ mẫu:</span></div>
+    <div id="c1Out" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>Các dạng đề mới thường gặp</h2>
+    <details open>
+      <summary>Dạng 1a — Đổi mảng + yêu cầu vẽ cây đệ quy, điền bảng <span class="tag green">dễ ra nhất</span></summary>
+      <div class="dbody">
+        <div class="statement"><span class="label">Đề</span> Cho <code>a = [5, −2, 3, −1, 2, −8, 4, 1]</code>. (1) Nêu ý tưởng chia để trị tìm dãy con liên tiếp có tổng lớn nhất. (2) Với mảng trên, tính <code>w(1,8)</code> bằng cách điền bảng tại từng nút: <code>[l..r]</code>, <code>mid</code>, <code>wL</code>, <code>wR</code>, <code>MaxLeft</code>, <code>MaxRight</code>, <code>wM</code>; chỉ ra dãy con tối ưu. (3) Đánh giá độ phức tạp.</div>
+        <p><b>Đáp án:</b> Trọng lượng lớn nhất <b>7</b>, dãy con <b>[1..5]</b> (5 − 2 + 3 − 1 + 2 = 7). Bảng đầy đủ 7 nút nằm trong công cụ phía trên (bấm bộ mẫu <b>Đề A</b>). Tại gốc <code>[1..8]</code> (<code>mid = 4</code>): <code>wL = 6</code>, <code>wR = 5</code>, <code>MaxLeft = 5</code>, <code>MaxRight = 2</code>, <code>wM = 7</code> → chọn <code>wM</code>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 1b — Mảng toàn số âm / cho phép dãy rỗng</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Với <code>a = [−3, −1, −4, −2]</code>, thuật toán trả về gì? Nếu quy ước "dãy rỗng có tổng 0" thì kết quả và cách khởi tạo thay đổi thế nào?</p>
+        <p><b>Đáp án:</b> <code>[1..2] → max(−3, −1, −4) = −1</code>; <code>[3..4] → max(−4, −2, −6) = −2</code>; gốc <code>[1..4]</code> (<code>mid = 2</code>): <code>MaxLeft = −1</code>, <code>MaxRight = −4</code>, <code>wM = −5</code> → <b>−1</b>, dãy <b>[2]</b>. Nếu cho phép dãy rỗng: khởi tạo <code>MaxLeft = MaxRight = 0</code> (hoặc <code>w = max(0, …)</code>) → kết quả <b>0</b>. Khởi tạo <code>0</code> mà không cho phép rỗng là lỗi kinh điển.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 1c — Truy vết vị trí bắt đầu / kết thúc</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Sửa thuật toán để trả về cả vị trí bắt đầu/kết thúc của dãy con tối ưu. Độ phức tạp có đổi không?</p>
+        <p><b>Đáp án:</b> <code>MaxLeft</code> ghi <code>i*</code> (điểm bắt đầu đạt max), <code>MaxRight</code> ghi <code>j*</code> (điểm kết thúc đạt max); khi chọn <code>wM</code> thì trả <code>[i*..j*]</code>, khi chọn <code>wL</code>/<code>wR</code> thì trả vị trí do đệ quy mang về. Vẫn <code>Θ(n log n)</code> (chỉ thêm <code>O(1)</code> mỗi nút).</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 1d — Thêm thuật toán quy hoạch động O(n) (Kadane) và so sánh</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Trình bày thuật toán QHĐ tìm dãy con lớn nhất (đặt <code>e_i</code> = tổng lớn nhất của dãy con kết thúc tại <code>a_i</code>, <code>s_i</code> = tổng lớn nhất của dãy con trong <code>a_1..a_i</code>), chạy với mảng ở dạng 1a, so sánh với chia để trị.</p>
+        <p><b>Đáp án:</b> <code>e_1 = a_1</code>; <code>e_i = max(a_i, e_{i−1} + a_i)</code>; <code>s_1 = a_1</code>; <code>s_i = max(s_{i−1}, e_i)</code>; kết quả <code>s_n</code>. Với <code>a = [5, −2, 3, −1, 2, −8, 4, 1]</code>: <code>e = 5, 3, 6, 5, 7, −1, 4, 5</code>; <code>s = 5, 5, 6, 6, 7, 7, 7, 7</code> → <b>7</b> (khớp CĐT). QHĐ <code>O(n)</code> nhanh hơn CĐT <code>O(n log n)</code>; bảng chi tiết xem trong công cụ phía trên.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 1e — Đổi hẳn sang bài chia để trị khác (trang 50–51 + quiz)</summary>
+      <div class="dbody">
+        <ul>
+          <li><b>Mảng đơn cực trị</b> (<code>A[1..n]</code> tăng nghiêm ngặt rồi giảm nghiêm ngặt; tìm phần tử lớn nhất trong <code>O(log n)</code>): so <code>A[mid]</code> với <code>A[mid+1]</code>; nếu <code>A[mid] &lt; A[mid+1]</code> thì đỉnh nằm trong <code>[mid+1..r]</code>, ngược lại trong <code>[l..mid]</code>. <code>T(n) = T(n/2) + O(1) = O(log n)</code>. Ví dụ <code>[1, 3, 5, 8, 9, 7, 4, 2] → 9</code>.</li>
+          <li><b>Đa giác lồi:</b> <code>V[1..n]</code> ngược chiều kim đồng hồ, <code>V[1]</code> có <code>x</code> nhỏ nhất. Tìm đỉnh có <code>x</code> lớn nhất trong <code>O(log n)</code>: dãy hoành độ theo thứ tự <code>V[1..n]</code> là đơn cực trị (tăng tới đỉnh phải rồi giảm) → tìm kiếm đơn cực, <code>O(log n)</code>. Tìm đỉnh có <code>y</code> lớn nhất cũng trong <code>O(log n)</code> nhưng khó hơn (dãy tung độ không đơn cực theo thứ tự tuyến tính).</li>
+          <li><b>Karatsuba:</b> <code>U = a·c</code>, <code>V = b·d</code>, <code>W = (a+b)(c+d)</code>, <code>ad + bc = W − U − V</code> → chỉ còn <b>3</b> bài toán con: <code>T(n) = 3T(n/2) + O(n) = O(n<sup>log₂3</sup>) ≈ O(n<sup>1,585</sup>)</code>.</li>
+          <li><b>Strassen:</b> 7 phép nhân ma trận con thay vì 8: <code>T(n) = 7T(n/2) + O(n²) = O(n<sup>log₂7</sup>) ≈ O(n<sup>2,81</sup>)</code>.</li>
+          <li>Tìm kiếm nhị phân, tìm trung vị, lũy thừa: <code>T(n) = T(n/2) + O(1) = O(log n)</code>.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ==================== CÂU 2 ==================== -->
+<section class="panel" id="c2">
+  <div class="card q">
+    <h2><span class="tag blue">Câu 2 · 1 điểm</span> Đề mẫu</h2>
+    <div class="statement"><span class="label">Đề bài</span> Minh họa thuật toán <b>quy hoạch động</b> giải bài toán nhân một dãy 5 ma trận có kích thước <code>5, 11, 30, 10, 13, 7</code>.</div>
+  </div>
+
+  <div class="card">
+    <h2>Khuôn trả lời</h2>
+    <ul>
+      <li><code>M_i</code> có kích thước <code>d<sub>i−1</sub> × d<sub>i</sub></code>; dãy <code>d = (d<sub>0</sub>, d<sub>1</sub>, …, d<sub>n</sub>)</code> có <code>n + 1</code> số.</li>
+      <li><code>m[i,j]</code> = số phép nhân vô hướng ít nhất để tính <code>M<sub>i</sub>…M<sub>j</sub></code>; <code>m[i,i] = 0</code>.</li>
+      <li><code>m[i,j] = min<sub>i ≤ k &lt; j</sub> ( m[i,k] + m[k+1,j] + d<sub>i−1</sub>·d<sub>k</sub>·d<sub>j</sub> )</code>, <code>h[i,j] = k</code> đạt min.</li>
+      <li>Điền bảng <b>theo đường chéo</b> <code>j − i = 1, 2, …, n − 1</code>. Kết quả là <code>m[1,n]</code>; truy vết đặt ngoặc từ <code>h[1,n]</code>.</li>
+      <li><b>Độ phức tạp:</b> <code>n(n+1)/2</code> bài toán con, mỗi ô xét nhiều nhất <code>n</code> giá trị <code>k</code> → <code>O(n³)</code> thời gian, <code>O(n²)</code> bộ nhớ.</li>
+      <li><b>So với vét cạn:</b> số cách đặt ngoặc là số Catalan <code>T(n) = Σ T(k)·T(n−k)</code>, <code>T(1) = 1</code>: <code>T(2)=1, T(3)=2, T(4)=5, T(5)=14, T(6)=42</code> → hàm mũ <code>~ 4<sup>n</sup>/n<sup>3/2</sup></code>.</li>
+    </ul>
+    <div class="result"><b>Đề mẫu:</b> <code>m[1,5] = 4255</code>, <code>h[1,5] = 4</code> → <code>((((M₁M₂)M₃)M₄)M₅)</code> (với bộ số này thứ tự trái sang phải tình cờ là tối ưu; nhân phải sang trái tốn 5705).</div>
+  </div>
+
+  <div class="card tool">
+    <h2>Công cụ: lập bảng quy hoạch động</h2>
+    <label for="c2Input">Dãy kích thước d (3–8 số: 2–7 ma trận), cách nhau bởi dấu phẩy</label>
+    <div class="row">
+      <div class="grow"><input type="text" id="c2Input" value="5, 11, 30, 10, 13, 7" autocomplete="off" spellcheck="false"></div>
+      <div class="shrink"><button class="btn green" id="c2Run" type="button">Tính bảng</button></div>
+    </div>
+    <div class="chips" id="c2Presets"><span class="chips-label">Bộ mẫu:</span></div>
+    <div id="c2Out" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>Các dạng đề mới thường gặp</h2>
+    <details open>
+      <summary>Dạng 2a — Đổi dãy kích thước (5 ma trận khác) <span class="tag green">dễ ra nhất</span></summary>
+      <div class="dbody">
+        <div class="statement"><span class="label">Đề</span> Cho <code>d = (10, 20, 5, 15, 25, 10)</code>, tức <code>M₁: 10×20, M₂: 20×5, M₃: 5×15, M₄: 15×25, M₅: 25×10</code>. (1) Nêu hệ thức truy hồi. (2) Lập bảng <code>m</code> (và <code>h</code>). (3) Cho <code>m[1,5]</code> và cách đặt ngoặc tối ưu. (4) Độ phức tạp.</div>
+        <p><b>Đáp án:</b> <code>m[1,5] = 4625</code>, <code>h[1,5] = 2</code>, <code>h[3,5] = 4</code> → <b><code>((M₁M₂)((M₃M₄)M₅))</code></b>; chi phí <code>1000 + 1875 + 1250 + 500 = 4625</code>. Các ứng viên tại gốc: <code>k=1: 6125; k=2: 4625; k=3: 7000; k=4: 6625</code>. Bảng đầy đủ: bấm bộ mẫu <b>Đề A</b> trong công cụ phía trên. <code>O(n³)</code> thời gian, <code>O(n²)</code> bộ nhớ.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 2b — 4 ma trận, "bẫy" thứ tự nhân tự nhiên không tối ưu</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Cho <code>d = (40, 20, 30, 10, 30)</code>. Lập bảng <code>m</code>, <code>h</code>; so sánh chi phí của <code>((M₁M₂)M₃)M₄</code>, <code>M₁(M₂(M₃M₄))</code> và phương án tối ưu.</p>
+        <p><b>Đáp án:</b> <code>m[1,4] = 26000</code>, <code>h[1,4] = 3</code> → <b><code>((M₁(M₂M₃))M₄)</code></b> (6000 + 8000 + 12000). Trái sang phải <code>((M₁M₂)M₃)M₄</code> tốn 48000; phải sang trái <code>M₁(M₂(M₃M₄))</code> tốn 51000 → "cứ nhân từ trái sang phải" không phải lúc nào cũng tối ưu. Các ứng viên tại gốc: <code>k=1: 36000; k=2: 69000; k=3: 26000</code>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 2c — 6 ma trận (nâng cao)</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Cho <code>d = (30, 35, 15, 5, 10, 20, 25)</code>. Lập bảng <code>m</code>, <code>h</code>, tìm <code>m[1,6]</code> và cách đặt ngoặc tối ưu.</p>
+        <p><b>Đáp án:</b> <code>m[1,6] = 15125</code>, <code>h[1,3] = 1</code>, <code>h[1,6] = 3</code>, <code>h[4,5] = 4</code>, <code>h[4,6] = 5</code> → <b><code>((M₁(M₂M₃))((M₄M₅)M₆))</code></b>. Các ứng viên tại gốc: <code>k=1: 36750; k=2: 32375; k=3: 15125; k=4: 21875; k=5: 26875</code>. Bảng đầy đủ: bấm bộ mẫu <b>6 ma trận</b>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 2d — Lấy đúng ví dụ slide / quiz</summary>
+      <div class="dbody">
+        <p><code>d = (13, 5, 89, 3, 34)</code> → <code>m[1,4] = 2856</code>, <b><code>(M₁(M₂M₃))M₄</code></b> (khớp câu quiz <code>(A(BC))D</code>). Bấm bộ mẫu <b>Slide/quiz</b> để xem bảng.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 2e — Giữ dữ liệu gốc (5, 11, 30, 10, 13, 7), đổi câu hỏi phụ</summary>
+      <div class="dbody">
+        <ul>
+          <li><b>Nhân trái sang phải tốn bao nhiêu? Có tối ưu không?</b> <code>1650 + 1500 + 650 + 455 = 4255 = m[1,5]</code> → đúng là tối ưu; nhân phải sang trái tốn 5705.</li>
+          <li><b>Chi phí một cách đặt ngoặc bất kỳ</b>, ví dụ với <code>d = (10, 20, 5, 15, 25, 10)</code>: <code>((M₁(M₂M₃))(M₄M₅))</code> = <code>(20·5·15) + (10·20·15) + (15·25·10) + (10·15·10)</code> = <code>1500 + 3000 + 3750 + 1500 = 9750</code> &gt; 4625.</li>
+          <li><b><code>h[1,5] = 2</code> có ý nghĩa gì?</b> Phép nhân cuối cùng chia chuỗi tại <code>M₂</code>: tính <code>M₁…M₂</code> (10×5) và <code>M₃…M₅</code> (5×10) rồi nhân hai ma trận kết quả, tốn <code>10·5·10 = 500</code>.</li>
+          <li><b>Bảng khuyết ô:</b> cho bảng <code>m</code> thiếu vài ô, điền lại theo đường chéo và xác định <code>h[1,5]</code>.</li>
+          <li><b>Vì sao QHĐ hơn vét cạn?</b> Vét cạn kiểu Catalan (hàm mũ); QHĐ giải <code>n(n+1)/2</code> bài toán con, mỗi bài <code>O(n)</code> lựa chọn → <code>O(n³)</code>.</li>
+        </ul>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 2f — Đổi sang bài quy hoạch động khác cùng khuôn</summary>
+      <div class="dbody">
+        <ul>
+          <li><b>Dãy con lớn nhất bằng QHĐ:</b> <code>e_i = max(a_i, e_{i−1} + a_i)</code>, <code>s_i = max(s_{i−1}, e_i)</code> — xem Câu 1, dạng 1d.</li>
+          <li><b>Cái túi 0-1:</b> <code>Value[k,S] = Value[k−1,S]</code> nếu <code>S &lt; w_k</code>; <code>max{Value[k−1,S], v_k + Value[k−1, S−w_k]}</code> nếu <code>S ≥ w_k</code>; <code>O(nL)</code>. Ví dụ slide: <code>n=4, L=5, (w,v)=(2,3),(3,4),(4,5),(5,6) → 7</code>. Ví dụ mới: <code>n=5, L=6, (w,v)=(2,3),(3,4),(4,6),(1,2),(5,7) → 9</code> (chọn vật 1, 3 hoặc 1, 2, 4).</li>
+          <li><b>LCS</b> (câu quiz): <code>c[i,j] = c[i−1,j−1] + 1</code> nếu <code>x_i = y_j</code>, ngược lại <code>max(c[i−1,j], c[i,j−1])</code>. <code>X = A B C D E F G</code>, <code>Y = C C E D E G F</code> → LCS dài 4, ví dụ <code>&lt;C, D, E, G&gt;</code>.</li>
+          <li><b>Tập độc lập lớn nhất trên cây</b> (slide tuần 10 P2): <code>bignotroot(v) = Σ big(w_i)</code>, <code>big(v) = max(bignotroot(v), c(v) + Σ bignotroot(w_i))</code>; bản đệ quy có nhớ <code>O(n)</code>.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+<!-- ==================== CÂU 3 ==================== -->
+<section class="panel" id="c3">
+  <div class="card q">
+    <h2><span class="tag blue">Câu 3 · 1 điểm</span> Đề mẫu</h2>
+    <div class="statement"><span class="label">Đề bài</span> Cho các đoạn <code>C = {(a₁, b₁), (a₂, b₂), …, (aₙ, bₙ)}</code>. Tìm tập các đoạn không giao nhau có lực lượng lớn nhất. <b>Chiến lược tham ăn 1:</b> chọn đoạn bắt đầu sớm nhất ⇒ viết thuật toán ⇒ lấy phản ví dụ.</div>
+  </div>
+
+  <div class="card">
+    <h2>Khuôn trả lời</h2>
+    <ul>
+      <li><b>Mô hình:</b> hai đoạn <code>[a_i, b_i]</code> và <code>[a_j, b_j]</code> không giao nhau nếu <code>b_i ≤ a_j</code> (hoặc ngược lại).</li>
+      <li><b>Sơ đồ Greedy:</b> <code>S := ∅</code>; while <code>C ≠ ∅</code> and not <code>Solution(S)</code>: <code>x := Select(C)</code>; <code>C := C \ {x}</code>; if <code>Feasible(S ∪ {x})</code> then <code>S := S ∪ {x}</code>.</li>
+      <li><b>Chiến lược đúng:</b> <code>Select</code> = đoạn <b>kết thúc sớm nhất</b>; <code>Feasible</code> = đoạn mới bắt đầu <code>≥</code> thời điểm kết thúc của đoạn cuối đã chọn; <code>Solution</code> = không còn đoạn nào tương thích.</li>
+      <li><b>Chứng minh (đổi chỗ):</b> gọi <code>g</code> là đoạn kết thúc sớm nhất, <code>O</code> là lời giải tối ưu có đoạn đầu <code>o</code>. Vì <code>b_g ≤ b_o</code>, thay <code>o</code> bằng <code>g</code> vẫn được tập không giao (đoạn kế tiếp của <code>O</code> bắt đầu <code>≥ b_o ≥ b_g</code>) và cùng số đoạn → có lời giải tối ưu chứa <code>g</code>. Quy nạp cho các đoạn còn lại.</li>
+      <li><b>Độ phức tạp:</b> sắp xếp <code>O(n log n)</code> + quét <code>O(n)</code> → <code>O(n log n)</code>.</li>
+    </ul>
+<pre><code>procedure EarliestFinish(C):
+    sắp xếp C theo b tăng dần
+    S := ∅; last := −∞
+    for each (a,b) in C do
+        if a ≥ last then S := S ∪ {(a,b)}; last := b
+    return S</code></pre>
+    <div class="result bad"><b>Phản ví dụ cho chiến lược "bắt đầu sớm nhất" (đề gốc):</b> <code>[1,10], [2,3], [4,5]</code>. Greedy chọn <code>[1,10]</code> → <b>1 đoạn</b>; tối ưu <code>[2,3], [4,5]</code> → <b>2 đoạn</b>.</div>
+  </div>
+
+  <div class="card tool">
+    <h2>Công cụ: mô phỏng chiến lược tham ăn</h2>
+    <div class="grid2">
+      <div>
+        <label for="c3Input">Danh sách đoạn (mỗi dòng một đoạn dạng a, b; 1–14 đoạn)</label>
+        <textarea id="c3Input" rows="8" spellcheck="false">1,10
+2,3
+4,5</textarea>
+      </div>
+      <div>
+        <label for="c3Strat">Chiến lược (Select)</label>
+        <select id="c3Strat">
+          <option value="earliestStart">Bắt đầu sớm nhất</option>
+          <option value="earliestFinish">Kết thúc sớm nhất</option>
+          <option value="latestFinishBackward">Kết thúc muộn nhất (duyệt ngược)</option>
+          <option value="shortest">Ngắn nhất</option>
+          <option value="longest">Dài nhất</option>
+          <option value="latestStartBackward">Bắt đầu muộn nhất (duyệt ngược)</option>
+        </select>
+        <div class="chips" id="c3Presets"><span class="chips-label">Bộ mẫu:</span></div>
+        <button class="btn green" id="c3Run" type="button">Chạy</button>
+      </div>
+    </div>
+    <div id="c3Out" aria-live="polite"></div>
+    <p class="hint">Quy ước: hai đoạn tiếp xúc đầu mút (<code>[a,b]</code> và <code>[b,c]</code>) được chọn cả hai (điều kiện <code>≥</code>). Thanh màu xanh = được chọn; số trong thanh = thứ tự xét.</p>
+  </div>
+
+  <div class="card">
+    <h2>Các dạng đề mới thường gặp</h2>
+    <details open>
+      <summary>Dạng 3a — Đổi chiến lược tham ăn: viết thuật toán + phản ví dụ <span class="tag green">dễ ra nhất</span></summary>
+      <div class="dbody">
+        <div class="table-wrap">
+        <table>
+          <thead><tr><th>Chiến lược (Select)</th><th>Cách làm</th><th>Phản ví dụ</th><th>Greedy</th><th>Tối ưu</th></tr></thead>
+          <tbody>
+            <tr><td class="left">Bắt đầu <b>sớm nhất</b> (đề gốc)</td><td class="left">sắp <code>a</code> tăng; chọn nếu <code>a ≥ last</code></td><td class="left"><code>[1,10], [2,3], [4,5]</code> → chọn <code>[1,10]</code></td><td>1</td><td>2: <code>[2,3],[4,5]</code></td></tr>
+            <tr><td class="left">Kết thúc <b>muộn nhất</b> (duyệt ngược)</td><td class="left">sắp <code>b</code> giảm; chọn nếu <code>b ≤ first</code>; <code>first := a</code></td><td class="left"><code>[0,1], [1,2], [0,3]</code> → chọn <code>[0,3]</code></td><td>1</td><td>2: <code>[0,1],[1,2]</code></td></tr>
+            <tr><td class="left"><b>Ngắn nhất</b></td><td class="left">sắp <code>b − a</code> tăng; chọn nếu <code>a ≥ last</code></td><td class="left"><code>[0,1], [1,3], [3,4]</code> → chọn <code>[0,1],[3,4]</code></td><td>2</td><td>3: cả ba</td></tr>
+            <tr><td class="left"><b>Dài nhất</b></td><td class="left">sắp <code>b − a</code> giảm; chọn nếu <code>a ≥ last</code></td><td class="left"><code>[0,1], [0,2], [1,2]</code> → chọn <code>[0,2]</code></td><td>1</td><td>2: <code>[0,1],[1,2]</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p><b>Thuật toán cho chiến lược "ngắn nhất":</b></p>
+<pre><code>procedure Shortest(C):
+    sắp xếp C theo (b − a) tăng dần
+    S := ∅; last := −∞
+    for each (a,b) in C do
+        if a ≥ last then S := S ∪ {(a,b)}; last := b
+    return S</code></pre>
+        <p><b>Thuật toán cho chiến lược "kết thúc muộn nhất":</b></p>
+<pre><code>procedure LatestFinish(C):
+    sắp xếp C theo b giảm dần
+    S := ∅; first := +∞
+    for each (a,b) in C do
+        if b ≤ first then S := S ∪ {(a,b)}; first := a
+    return S</code></pre>
+        <div class="result warn"><b>Lưu ý:</b> "chọn đoạn <b>bắt đầu muộn nhất</b> và duyệt từ phải sang trái" (đối xứng của kết thúc sớm nhất) lại <b>đúng</b>, <code>O(n log n)</code> — đừng nhầm với "kết thúc muộn nhất" (sai).</div>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 3b — Chiến lược đúng + chạy tay + chứng minh</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Cho <code>C = {(1,4), (3,5), (6,10), (5,7), (3,9), (5,9), (8,11), (8,12), (2,14), (12,16)}</code>. Trình bày thuật toán tham ăn đúng, chạy tay và cho biết kết quả; đánh giá độ phức tạp; chứng minh tính tối ưu.</p>
+        <p><b>Đáp án:</b> Sắp theo <code>b</code> tăng: <code>(1,4), (3,5), (5,7), (3,9), (5,9), (6,10), (8,11), (8,12), (2,14), (12,16)</code>. Quét: chọn <code>(1,4)</code> (<code>last = 4</code>); bỏ <code>(3,5)</code>; chọn <code>(5,7)</code> (<code>last = 7</code>); bỏ <code>(3,9), (5,9), (6,10)</code>; chọn <code>(8,11)</code> (<code>last = 11</code>); bỏ <code>(8,12), (2,14)</code>; chọn <code>(12,16)</code> (<code>last = 16</code>). Kết quả <b>4 đoạn</b>: <code>{(1,4), (5,7), (8,11), (12,16)}</code> (tối ưu cũng là 4, ví dụ <code>(3,5), (5,7), (8,12), (12,16)</code>). Độ phức tạp <code>O(n log n)</code>. Chứng minh: đổi chỗ như khuôn trả lời. Chạy thử: bấm bộ mẫu <b>Bộ 10 đoạn</b> trong công cụ.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 3c — Đổi quy ước "không giao nhau" (tiếp xúc đầu mút)</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Nếu hai đoạn tiếp xúc đầu mút (<code>[a,b]</code> và <code>[b,c]</code>) bị coi là giao nhau thì thuật toán thay đổi thế nào?</p>
+        <p><b>Đáp án:</b> Chỉ đổi điều kiện <code>Feasible</code>: <code>a &gt; last</code> (thay vì <code>≥</code>); các phản ví dụ dùng đoạn tiếp xúc không còn hợp lệ; độ phức tạp giữ nguyên <code>O(n log n)</code>. (Với đoạn đóng <code>[a,b]</code>, <code>[0,1]</code> và <code>[1,2]</code> không được chọn cùng nhau.)</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 3d — Bản có trọng số (weighted interval scheduling) → cầu nối sang QHĐ</summary>
+      <div class="dbody">
+        <p><b>Đề:</b> Mỗi đoạn có lợi nhuận <code>w_i</code>, tìm tập không giao có tổng lợi nhuận lớn nhất. Chiến lược kết thúc sớm nhất còn đúng không?</p>
+        <p><b>Đáp án:</b> Sai. Phản ví dụ: <code>[1,4]</code> lợi nhuận 10; <code>[1,2]</code> và <code>[3,4]</code> mỗi đoạn 2 → greedy kết thúc sớm nhất chọn <code>[1,2], [3,4]</code> được 4 &lt; 10 (chọn <code>[1,4]</code>). Phải dùng QHĐ: sắp theo <code>b</code>; <code>p(j)</code> = chỉ số đoạn cuối cùng kết thúc <code>≤ a_j</code>; <code>OPT(j) = max(OPT(j−1), w_j + OPT(p(j)))</code>, <code>OPT(0) = 0</code>; <code>O(n log n)</code> sau khi sắp xếp.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Dạng 3e — Bài tham ăn khác cùng khuôn (từ quiz)</summary>
+      <div class="dbody">
+        <ul>
+          <li><b>Job sequencing with deadlines</b> (bảng trong quiz, đáp án gốc 147): sắp việc theo lợi nhuận giảm dần, xếp mỗi việc vào <b>khoảng thời gian trống muộn nhất ≤ deadline</b>. Ví dụ mới: <code>J1(2,100), J2(1,19), J3(2,27), J4(1,25), J5(3,15)</code> (deadline, lợi nhuận). Thứ tự xét: <code>J1, J3, J4, J2, J5</code> → <code>J1</code> vào slot 2; <code>J3</code> vào slot 1; <code>J4</code>, <code>J2</code> hết slot ≤ deadline 1; <code>J5</code> vào slot 3 → <b><code>{J1, J3, J5}</code></b>, lợi nhuận <b>142</b> (tối ưu).</li>
+          <li><b>Huffman coding:</b> mỗi bước gộp hai nút có tần số nhỏ nhất (hàng đợi ưu tiên); ví dụ tần số <code>A:5, B:9, C:12, D:13, E:16, F:45</code> → tổng chi phí mã hóa 224 bit. Dùng để hỏi "vì sao ký tự tần số thấp nằm sâu hơn trong cây".</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ==================== ĐỀ MÔ PHỎNG ==================== -->
+<section class="panel" id="de">
+  <div class="card q">
+    <h2><span class="tag blue">Đề mô phỏng A</span> 3 câu · 3 điểm · ~30 phút</h2>
+    <ol>
+      <li>Cho <code>a = [5, −2, 3, −1, 2, −8, 4, 1]</code>. a) Nêu ý tưởng chia để trị tìm dãy con liên tiếp có tổng lớn nhất. b) Vẽ cây đệ quy, điền <code>wL, wR, MaxLeft, MaxRight, wM</code> tại mỗi nút, chỉ ra dãy con tối ưu. c) Đánh giá độ phức tạp.</li>
+      <li>Cho <code>d = (10, 20, 5, 15, 25, 10)</code>. a) Nêu hệ thức truy hồi của quy hoạch động. b) Lập bảng <code>m</code>, <code>h</code>. c) Cho <code>m[1,5]</code> và cách đặt ngoặc tối ưu. d) Độ phức tạp.</li>
+      <li>Chiến lược tham ăn: "Chọn đoạn kết thúc muộn nhất". a) Viết thuật toán theo sơ đồ Greedy. b) Cho phản ví dụ. c) Sửa lại thành chiến lược đúng, trình bày thuật toán và độ phức tạp.</li>
+    </ol>
+    <div class="chips">
+      <button class="chip" type="button" data-load="c1A">Làm Câu 1 với công cụ →</button>
+      <button class="chip" type="button" data-load="c2A">Làm Câu 2 với công cụ →</button>
+      <button class="chip" type="button" data-load="c3latest">Làm Câu 3 với công cụ →</button>
+    </div>
+    <details>
+      <summary>Xem đáp án Đề A</summary>
+      <div class="dbody">
+        <ol>
+          <li><b>7</b>, dãy con <b>[1..5]</b>. Các nút: <code>[1..8]</code> (mid 4): wL=6, wR=5, ML=5, MR=2, wM=7 → 7 (wM, dãy [1..5]); <code>[1..4]</code>: wL=5, wR=3, ML=3, MR=3, wM=6 → 6 (wM, [1..3]); <code>[5..8]</code>: wL=2, wR=5, ML=−6, MR=5, wM=−1 → 5 (wR, [7..8]); các nút con: [1..2] → 5 ([1]); [3..4] → 3 ([3]); [5..6] → 2 ([5]); [7..8] → 5 ([7..8]). <code>T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</code>.</li>
+          <li><b>4625</b>, <b><code>((M₁M₂)((M₃M₄)M₅))</code></b> (<code>h[1,5]=2, h[3,5]=4</code>); ô cuối: k=1: 6125; k=2: 4625; k=3: 7000; k=4: 6625. <code>O(n³)</code> thời gian, <code>O(n²)</code> bộ nhớ.</li>
+          <li>"Kết thúc muộn nhất" <b>sai</b>: phản ví dụ <code>[0,1], [1,2], [0,3]</code> → greedy chọn <code>[0,3]</code> được 1, tối ưu <code>[0,1], [1,2]</code> được 2. Sửa: chọn đoạn <b>kết thúc sớm nhất</b> (<code>sắp b tăng, chọn nếu a ≥ last</code>) — hoặc tương đương "bắt đầu muộn nhất duyệt ngược"; <code>O(n log n)</code>.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div class="card q">
+    <h2><span class="tag blue">Đề mô phỏng B</span> 3 câu · 3 điểm · ~30 phút</h2>
+    <ol>
+      <li>Cho <code>a = [−1, 4, −2, 5, 3, −3, 2, −1]</code>. Hỏi như đề A.1, cộng câu "so sánh với thuật toán QHĐ <code>O(n)</code> và chạy QHĐ trên mảng này".</li>
+      <li>Cho <code>d = (40, 20, 30, 10, 30)</code>. Hỏi như đề A.2, thêm câu "so sánh với <code>((M₁M₂)M₃)M₄</code>".</li>
+      <li>Chiến lược tham ăn: "Chọn đoạn ngắn nhất". Hỏi như đề A.3.</li>
+    </ol>
+    <div class="chips">
+      <button class="chip" type="button" data-load="c1B">Làm Câu 1 với công cụ →</button>
+      <button class="chip" type="button" data-load="c2B">Làm Câu 2 với công cụ →</button>
+      <button class="chip" type="button" data-load="c3short">Làm Câu 3 với công cụ →</button>
+    </div>
+    <details>
+      <summary>Xem đáp án Đề B</summary>
+      <div class="dbody">
+        <ol>
+          <li><b>10</b>, dãy con <b>[2..5]</b> (4 − 2 + 5 + 3). QHĐ: <code>e = −1, 4, 2, 7, 10, 7, 9, 8</code>; <code>s = −1, 4, 4, 7, 10, 10, 10, 10</code> → 10; QHĐ <code>O(n)</code>, CĐT <code>Θ(n log n)</code>.</li>
+          <li><b>26000</b>, <b><code>((M₁(M₂M₃))M₄)</code></b> (<code>h[1,4]=3, h[1,3]=1</code>); trái sang phải tốn 48000, phải sang trái tốn 51000; các ứng viên tại gốc: k=1: 36000; k=2: 69000; k=3: 26000.</li>
+          <li>"Ngắn nhất" <b>sai</b>: phản ví dụ <code>[0,1], [1,3], [3,4]</code> → greedy chọn <code>[0,1], [3,4]</code> được 2, tối ưu cả 3 đoạn. Sửa: chọn đoạn kết thúc sớm nhất; <code>O(n log n)</code>.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>Bảng đáp án nhanh</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Bài</th><th class="left">Dữ liệu</th><th class="left">Kết quả</th></tr></thead>
+      <tbody>
+        <tr><td>1 (Đề A)</td><td class="left"><code>a = [5, −2, 3, −1, 2, −8, 4, 1]</code></td><td class="left"><b>7</b>, dãy <code>[1..5]</code></td></tr>
+        <tr><td>1 (Đề B)</td><td class="left"><code>a = [−1, 4, −2, 5, 3, −3, 2, −1]</code></td><td class="left"><b>10</b>, dãy <code>[2..5]</code></td></tr>
+        <tr><td>1 (toàn âm)</td><td class="left"><code>a = [−3, −1, −4, −2]</code></td><td class="left"><b>−1</b>, dãy <code>[2]</code> (nếu cho phép rỗng: 0)</td></tr>
+        <tr><td>2 (Đề A)</td><td class="left"><code>d = (10, 20, 5, 15, 25, 10)</code></td><td class="left"><b>4625</b>, <code>((M₁M₂)((M₃M₄)M₅))</code></td></tr>
+        <tr><td>2 (Đề B)</td><td class="left"><code>d = (40, 20, 30, 10, 30)</code></td><td class="left"><b>26000</b>, <code>((M₁(M₂M₃))M₄)</code></td></tr>
+        <tr><td>2 (6 ma trận)</td><td class="left"><code>d = (30, 35, 15, 5, 10, 20, 25)</code></td><td class="left"><b>15125</b>, <code>((M₁(M₂M₃))((M₄M₅)M₆))</code></td></tr>
+        <tr><td>2 (slide/quiz)</td><td class="left"><code>d = (13, 5, 89, 3, 34)</code></td><td class="left"><b>2856</b>, <code>(M₁(M₂M₃))M₄</code></td></tr>
+        <tr><td>2 (đề mẫu)</td><td class="left"><code>d = (5, 11, 30, 10, 13, 7)</code></td><td class="left"><b>4255</b>, <code>((((M₁M₂)M₃)M₄)M₅)</code></td></tr>
+        <tr><td>3 (đúng)</td><td class="left">10 đoạn ở dạng 3b</td><td class="left"><b>4 đoạn</b>: <code>(1,4), (5,7), (8,11), (12,16)</code></td></tr>
+        <tr><td>3 (job)</td><td class="left"><code>J1(2,100), J2(1,19), J3(2,27), J4(1,25), J5(3,15)</code></td><td class="left"><b>142</b>, <code>{J1, J3, J5}</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TRẮC NGHIỆM ==================== -->
+<section class="panel" id="quiz">
+  <div class="card">
+    <div class="quiz-head">
+      <h2 style="margin:0">Trắc nghiệm nhanh</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="tag green" id="quizScore">Đúng 0/0</span>
+        <button class="btn ghost" id="quizReset" type="button">Làm lại</button>
+      </div>
+    </div>
+    <p class="hint">Chọn một đáp án cho mỗi câu — đúng/sai và lời giải hiện ngay.</p>
+  </div>
+  <div id="quizList"></div>
+</section>
+
+<!-- ==================== LỖI HAY GẶP ==================== -->
+<section class="panel" id="loi">
+  <div class="card">
+    <h2>Lỗi hay mất điểm</h2>
+    <div class="rule">
+      <h3><span class="tag blue">Câu 1</span> Chia để trị — dãy con lớn nhất</h3>
+      <ul>
+        <li>Nhầm <code>MaxLeft</code>/<code>MaxRight</code> với dãy con bất kỳ. Phải là tổng của đoạn <b>kết thúc tại mid</b> / <b>bắt đầu tại mid+1</b>.</li>
+        <li>Quét sai hướng: <code>MaxLeft</code> quét từ <code>mid</code> sang trái, <code>MaxRight</code> quét từ <code>mid+1</code> sang phải.</li>
+        <li>Khởi tạo <code>0</code> gây sai với mảng toàn âm (phải là <code>−∞</code> nếu không cho phép dãy rỗng).</li>
+        <li>Quên cơ sở <code>n = 1</code>; quên chỉ ra dãy con tối ưu khi đề hỏi "ví dụ minh họa".</li>
+        <li>Quên rằng <code>wM</code> có thể là dãy chỉ gồm <code>a[mid]</code> hoặc chỉ gồm <code>a[mid+1]</code> (khi <code>MaxLeft</code> hoặc <code>MaxRight</code> là số âm).</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h3><span class="tag blue">Câu 2</span> Quy hoạch động — nhân chuỗi ma trận</h3>
+      <ul>
+        <li>Quên <code>d</code> có <code>n + 1</code> phần tử; viết sai công thức <code>d<sub>i−1</sub>·d<sub>k</sub>·d<sub>j</sub></code>.</li>
+        <li>Cho <code>k</code> chạy từ <code>i</code> đến <code>j</code> thay vì <code>j − 1</code>.</li>
+        <li>Điền bảng theo hàng thay vì theo đường chéo <code>j − i</code> tăng dần; quên <code>m[i,i] = 0</code>.</li>
+        <li>Nhầm <code>h</code> với <code>m</code>; kết luận bằng <code>m[n,n]</code> thay vì <code>m[1,n]</code>; quên đơn vị "số phép nhân vô hướng".</li>
+        <li>Truy vết sai: từ <code>h[1,n] = k</code> phải tách thành <code>[1..k]</code> và <code>[k+1..n]</code> rồi tiếp tục đệ quy.</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h3><span class="tag blue">Câu 3</span> Tham ăn — tập đoạn không giao nhau</h3>
+      <ul>
+        <li>Phản ví dụ phải hợp lệ (<code>a_i &lt; b_i</code>; nói rõ quy ước tiếp xúc đầu mút) và phải chứng minh greedy cho <b>ít đoạn hơn</b> tối ưu.</li>
+        <li>Phải nói rõ <b>thứ tự sắp xếp</b> trong thuật toán; độ phức tạp là <code>O(n log n)</code> (không phải <code>O(n)</code>).</li>
+        <li>Nhớ: "bắt đầu muộn nhất duyệt từ phải sang trái" là <b>đúng</b>, còn "kết thúc muộn nhất" mới <b>sai</b>.</li>
+        <li>Với bản có trọng số: greedy kết thúc sớm nhất sai → phải dùng QHĐ <code>OPT(j) = max(OPT(j−1), w_j + OPT(p(j)))</code>.</li>
+      </ul>
+    </div>
+    <div class="rule">
+      <h3><span class="tag amber">Mẹo trình bày</span> Ăn điểm chắc</h3>
+      <ul>
+        <li>Luôn nêu đủ 4 phần: <b>ý tưởng/công thức → ví dụ hoặc bảng → kết luận → độ phức tạp</b>.</li>
+        <li>Với Greedy, chỉ rõ 3 hàm <code>Select(C)</code>, <code>Feasible(S ∪ {x})</code>, <code>Solution(S)</code> và sơ đồ <code>while</code>.</li>
+        <li>Với QHĐ, chỉ rõ: phân rã bài toán con, hệ thức truy hồi, thứ tự điền bảng, truy vết, độ phức tạp thời gian &amp; bộ nhớ.</li>
+        <li>Với chia để trị: nêu bước Chia – Trị – Kết hợp, cơ sở, công thức đệ quy thời gian và kết luận bằng Master theorem.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <div class="wrap">Trang ôn tập tự tạo · Chạy offline, không cần internet · Nguồn: đề mẫu <code>De_TKTT_TA.docx</code> và slide môn học</div>
+</footer>
+<script>
+(function(){
+'use strict';
+const $  = (s, el) => (el || document).querySelector(s);
+const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const parseNums = s => s.split(/[\s,;]+/).filter(x => x !== '').map(Number);
+const sameArr = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+/* ==================== TABS ==================== */
+const tabs = $$('.tab');
+function activateTab(id, scroll){
+  const panel = document.getElementById(id);
+  if(!panel || !panel.classList.contains('panel')) return;
+  tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  $$('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+  // Trên màn hình hẹp, cuộn thanh tab để tab đang chọn luôn nhìn thấy
+  const activeTab = tabs.find(t => t.dataset.tab === id), bar = document.getElementById('tabs');
+  if(activeTab && bar){
+    const tr = activeTab.getBoundingClientRect(), br = bar.getBoundingClientRect();
+    if(tr.left < br.left) bar.scrollLeft -= (br.left - tr.left) + 12;
+    else if(tr.right > br.right) bar.scrollLeft += (tr.right - br.right) + 12;
+  }
+  try { history.replaceState(null, '', '#' + id); } catch(e){}
+  if(scroll !== false) window.scrollTo({top: 0, behavior: 'smooth'});
+}
+tabs.forEach(t => t.addEventListener('click', () => activateTab(t.dataset.tab)));
+(function(){
+  const h = location.hash.replace('#', '');
+  const target = h ? document.getElementById(h) : null;
+  if(target && target.classList.contains('panel')){
+    // Mở bằng link có #tab: đưa về đầu trang để thanh tab dính không che mất nội dung
+    const jumpTop = () => {
+      const root = document.documentElement;
+      const prev = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto'; // tạm tắt smooth để nhảy tức thì
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = prev;
+    };
+    activateTab(h, false);
+    jumpTop();
+    window.addEventListener('load', () => { jumpTop(); setTimeout(jumpTop, 0); });
+  }
+})();
+
+/* ==================== PROGRESS ==================== */
+const DONE_KEY = 'ottl_done_v1';
+const DONE_LABEL = {c1:'Câu 1', c2:'Câu 2', c3:'Câu 3'};
+let doneSet = new Set();
+try { const raw = localStorage.getItem(DONE_KEY); if(raw) doneSet = new Set(JSON.parse(raw)); } catch(e){}
+function renderDone(){
+  $$('.done-btn').forEach(b => {
+    const on = doneSet.has(b.dataset.done);
+    b.classList.toggle('done', on);
+    b.textContent = (on ? '✓ ' : '') + DONE_LABEL[b.dataset.done];
+  });
+  const n = ['c1','c2','c3'].filter(k => doneSet.has(k)).length;
+  $('#progressText').textContent = 'Đã ôn ' + n + '/3 câu';
+  $('#progressBar').style.width = (n / 3 * 100) + '%';
+}
+$$('.done-btn').forEach(b => b.addEventListener('click', () => {
+  const k = b.dataset.done;
+  if(doneSet.has(k)) doneSet.delete(k); else doneSet.add(k);
+  try { localStorage.setItem(DONE_KEY, JSON.stringify(Array.from(doneSet))); } catch(e){}
+  renderDone();
+}));
+renderDone();
+
+/* ==================== CÂU 1: CHIA ĐỂ TRỊ ==================== */
+const C1_PRESETS = {
+  A:       {name:'Đề A',      a:[5,-2,3,-1,2,-8,4,1]},
+  B:       {name:'Đề B',      a:[-1,4,-2,5,3,-3,2,-1]},
+  neg:     {name:'Toàn âm',   a:[-3,-1,-4,-2]},
+  classic: {name:'Kinh điển', a:[-2,1,-3,4,-1,2,1,-5]}
+};
+
+function dncMax(a){
+  const nodes = [];
+  function rec(l, r){
+    if(l === r) return {w:a[l], s:l, e:l};
+    const mid = Math.floor((l + r) / 2);
+    const L = rec(l, mid), R = rec(mid + 1, r);
+    let sum = 0, ml = -Infinity, mlStart = mid;
+    for(let k = mid; k >= l; k--){ sum += a[k]; if(sum > ml){ ml = sum; mlStart = k; } }
+    sum = 0; let mr = -Infinity, mrEnd = mid + 1;
+    for(let k = mid + 1; k <= r; k++){ sum += a[k]; if(sum > mr){ mr = sum; mrEnd = k; } }
+    const wM = ml + mr;
+    let best = L.w, bs = L.s, be = L.e, kind = 'wL';
+    if(R.w > best){ best = R.w; bs = R.s; be = R.e; kind = 'wR'; }
+    if(wM > best){ best = wM; bs = mlStart; be = mrEnd; kind = 'wM'; }
+    nodes.push({l, r, mid, wL:L.w, wR:R.w, ml, mr, wM, w:best, kind, bs, be});
+    return {w:best, s:bs, e:be};
+  }
+  const res = rec(0, a.length - 1);
+  nodes.sort((x, y) => (y.r - y.l) - (x.r - x.l) || x.l - y.l);
+  return {res, nodes};
+}
+
+function kadane(a){
+  const n = a.length, e = [], s = [];
+  e[0] = a[0]; s[0] = a[0];
+  for(let i = 1; i < n; i++){
+    e[i] = Math.max(a[i], e[i-1] + a[i]);
+    s[i] = Math.max(s[i-1], e[i]);
+  }
+  return {e, s, best: s[n-1]};
+}
+
+function renderC1(a){
+  const out = $('#c1Out');
+  const n = a.length;
+  const {res, nodes} = dncMax(a);
+  const kd = kadane(a);
+  const seg = '[' + (res.s + 1) + '..' + (res.e + 1) + ']';
+  const sumExpr = a.slice(res.s, res.e + 1).map(v => v < 0 ? '(' + v + ')' : String(v)).join(' + ');
+  let html = '';
+  if(res.s === res.e){
+    html += `<div class="result good"><b>Kết quả:</b> trọng lượng lớn nhất = <b>${res.w}</b> — dãy con tối ưu: <b>a[${res.s + 1}..${res.e + 1}]</b> = ${res.w}. (Mọi phần tử đều âm → dãy tối ưu chỉ gồm 1 phần tử; nếu cho phép dãy rỗng thì kết quả là 0.)</div>`;
+  } else {
+    html += `<div class="result good"><b>Kết quả:</b> trọng lượng lớn nhất = <b>${res.w}</b> — dãy con tối ưu <b>a${seg}</b>: ${esc(sumExpr)} = ${res.w}. Kadane O(n) cho cùng kết quả: <b>${kd.best}</b>.</div>`;
+  }
+  html += '<div class="arr" aria-label="Mảng và dãy con tối ưu">';
+  a.forEach((v, i) => {
+    const cls = (i >= res.s && i <= res.e) ? 'acell in' : 'acell';
+    html += `<div class="${cls}"><span class="idx">${i + 1}</span><span class="val">${v}</span></div>`;
+  });
+  html += '</div>';
+
+  html += '<h3>Bảng chia để trị (các nút có từ 2 phần tử trở lên)</h3><div class="table-wrap"><table><thead><tr><th>Đoạn [l..r]</th><th>mid</th><th>wL</th><th>wR</th><th>MaxLeft</th><th>MaxRight</th><th>wM</th><th>w(l,r)</th><th>Nút thắng (dãy đạt)</th></tr></thead><tbody>';
+  nodes.forEach(nd => {
+    const seg2 = '[' + (nd.bs + 1) + '..' + (nd.be + 1) + ']';
+    html += `<tr><td class="lbl">[${nd.l + 1}..${nd.r + 1}]</td><td>${nd.mid + 1}</td><td>${nd.wL}</td><td>${nd.wR}</td><td>${nd.ml}</td><td>${nd.mr}</td><td>${nd.wM}</td><td class="win">${nd.w}</td><td>${nd.kind} → ${seg2}</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  html += `<p class="hint">Nút lá: ${a.map((v, i) => 'a[' + (i + 1) + ']=' + v).join(', ')}. Mỗi nút lấy max của ba ô wL, wR, wM (ô w(l,r)); cột cuối cho biết nút nào thắng và dãy đạt được. Ô vàng trong dãy số là dãy con tối ưu.</p>`;
+
+  html += '<h3>Thuật toán quy hoạch động O(n) (Kadane)</h3><div class="table-wrap"><table><thead><tr><th>i</th>';
+  for(let i = 0; i < n; i++) html += `<th>${i + 1}</th>`;
+  html += '</tr></thead><tbody><tr><td class="lbl">a_i</td>';
+  for(let i = 0; i < n; i++) html += `<td>${a[i]}</td>`;
+  html += '</tr><tr><td class="lbl">e_i</td>';
+  for(let i = 0; i < n; i++) html += `<td>${kd.e[i]}</td>`;
+  html += '</tr><tr><td class="lbl">s_i</td>';
+  for(let i = 0; i < n; i++) html += `<td${kd.s[i] === kd.best ? ' class="win"' : ''}>${kd.s[i]}</td>`;
+  html += '</tr></tbody></table></div>';
+  html += `<p class="hint"><code>e_i = max(a_i, e_{i−1} + a_i)</code> (tổng lớn nhất của dãy con kết thúc tại i); <code>s_i = max(s_{i−1}, e_i)</code> (tổng lớn nhất trong a₁..aᵢ). Kết quả <code>s_n = ${kd.best}</code>.</p>`;
+  out.innerHTML = html;
+}
+
+function runC1(){
+  const out = $('#c1Out');
+  const a = parseNums($('#c1Input').value);
+  if(a.length < 2 || a.length > 16 || a.some(v => !Number.isFinite(v))){
+    out.innerHTML = '<div class="result bad">Dữ liệu không hợp lệ: cần 2–16 số, cách nhau bởi dấu phẩy hoặc khoảng trắng.</div>';
+    return;
+  }
+  renderC1(a);
+}
+function setC1(a){
+  $('#c1Input').value = a.join(', ');
+  $$('#c1Presets .chip').forEach(c => {
+    const p = C1_PRESETS[c.dataset.key];
+    c.classList.toggle('active', !!p && sameArr(p.a, a));
+  });
+  runC1();
+}
+(function initC1(){
+  const box = $('#c1Presets');
+  Object.keys(C1_PRESETS).forEach(key => {
+    const p = C1_PRESETS[key];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = p.name; b.dataset.key = key;
+    b.addEventListener('click', () => setC1(p.a));
+    box.appendChild(b);
+  });
+  $('#c1Run').addEventListener('click', runC1);
+  $('#c1Input').addEventListener('keydown', e => { if(e.key === 'Enter') runC1(); });
+  setC1(C1_PRESETS.A.a);
+})();
+
+/* ==================== CÂU 2: NHÂN CHUỖI MA TRẬN ==================== */
+const C2_PRESETS = {
+  goc:  {name:'Đề mẫu',        d:[5,11,30,10,13,7]},
+  A:    {name:'Đề A',          d:[10,20,5,15,25,10]},
+  B:    {name:'Đề B (4 ma trận)', d:[40,20,30,10,30]},
+  C:    {name:'6 ma trận',     d:[30,35,15,5,10,20,25]},
+  quiz: {name:'Slide/quiz',    d:[13,5,89,3,34]}
+};
+
+function mcm(d){
+  const n = d.length - 1;
+  const m = Array.from({length:n + 1}, () => Array(n + 1).fill(0));
+  const h = Array.from({length:n + 1}, () => Array(n + 1).fill(0));
+  for(let s = 1; s < n; s++){
+    for(let i = 1; i + s <= n; i++){
+      const j = i + s;
+      let best = Infinity, bk = 0;
+      for(let k = i; k < j; k++){
+        const q = m[i][k] + m[k+1][j] + d[i-1] * d[k] * d[j];
+        if(q < best){ best = q; bk = k; }
+      }
+      m[i][j] = best; h[i][j] = bk;
+    }
+  }
+  return {n, m, h};
+}
+function parenStr(h, i, j){
+  if(i === j) return 'M' + i;
+  const k = h[i][j];
+  return '(' + parenStr(h, i, k) + parenStr(h, k+1, j) + ')';
+}
+function leftDeepStr(n){
+  let s = 'M1';
+  for(let i = 2; i <= n; i++) s = '(' + s + 'M' + i + ')';
+  return s;
+}
+function rightDeepStr(n){
+  let s = 'M' + n;
+  for(let i = n - 1; i >= 1; i--) s = '(M' + i + s + ')';
+  return s;
+}
+function leftCost(d){
+  const n = d.length - 1; let c = 0;
+  for(let i = 2; i <= n; i++) c += d[0] * d[i-1] * d[i];
+  return c;
+}
+function rightCost(d){
+  const n = d.length - 1; let c = 0;
+  for(let i = n - 1; i >= 1; i--) c += d[i-1] * d[i] * d[n];
+  return c;
+}
+
+let c2 = null;
+
+function cellDetailHtml(c2, i, j){
+  const d = c2.d, m = c2.m, h = c2.h;
+  if(i === j) return `<div class="detail"><b>Ô (${i}, ${i}):</b> <code>m[${i},${i}] = 0</code> — chỉ có một ma trận, không cần phép nhân.</div>`;
+  let s = `<div class="detail"><b>Ô (${i}, ${j}):</b> tính <code>M${i}…M${j}</code> (kích thước <code>${d[i-1]} × ${d[j]}</code>), xét <code>k = ${i}…${j - 1}</code>:`;
+  for(let k = i; k < j; k++){
+    const q = m[i][k] + m[k+1][j] + d[i-1] * d[k] * d[j];
+    const isWin = (k === h[i][j]);
+    s += `<div class="cand${isWin ? ' win' : ''}">k = ${k}: m[${i},${k}] + m[${k+1},${j}] + d[${i-1}]·d[${k}]·d[${j}] = ${m[i][k]} + ${m[k+1][j]} + ${d[i-1]}·${d[k]}·${d[j]} = ${q}${isWin ? '   ✓ nhỏ nhất → h[' + i + ',' + j + '] = ' + k : ''}</div>`;
+  }
+  s += '</div>';
+  return s;
+}
+
+function drawC2(){
+  const out = $('#c2Out');
+  const {d, n, m, h} = c2;
+  const si = c2.sel[0], sj = c2.sel[1];
+  const opt = parenStr(h, 1, n);
+  let html = '';
+  html += `<div class="result good"><b>Kết quả:</b> <code>m[1,${n}] = ${m[1][n]}</code> · đặt ngoặc tối ưu: <code>${opt}</code></div>`;
+  html += `<p class="hint">So sánh: nhân trái sang phải <code>${leftDeepStr(n)}</code> tốn <b>${leftCost(d)}</b>; nhân phải sang trái <code>${rightDeepStr(n)}</code> tốn <b>${rightCost(d)}</b>; tối ưu <b>${m[1][n]}</b>.</p>`;
+
+  html += '<h3>Bảng m[i, j] — bấm vào một ô để xem cách tính</h3><div class="table-wrap"><table><thead><tr><th>i \\ j</th>';
+  for(let j = 1; j <= n; j++) html += `<th>${j}</th>`;
+  html += '</tr></thead><tbody>';
+  for(let i = 1; i <= n; i++){
+    html += `<tr><td class="lbl">${i}</td>`;
+    for(let j = 1; j <= n; j++){
+      if(j < i) html += '<td class="dim">—</td>';
+      else if(j === i) html += '<td class="mdiag">0</td>';
+      else {
+        const cls = ((i === 1 && j === n) ? 'win ' : '') + ((i === si && j === sj) ? 'sel' : '');
+        html += `<td class="mcell ${cls}" data-i="${i}" data-j="${j}" title="Bấm để xem cách tính m[${i},${j}]">${m[i][j]}</td>`;
+      }
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table></div>';
+
+  html += '<h3>Bảng h[i, j] — vị trí k tách tối ưu</h3><div class="table-wrap"><table><thead><tr><th>i \\ j</th>';
+  for(let j = 1; j <= n; j++) html += `<th>${j}</th>`;
+  html += '</tr></thead><tbody>';
+  for(let i = 1; i <= n; i++){
+    html += `<tr><td class="lbl">${i}</td>`;
+    for(let j = 1; j <= n; j++){
+      if(j <= i) html += '<td class="dim">—</td>';
+      else html += `<td>${h[i][j]}</td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody></table></div>';
+  html += cellDetailHtml(c2, si, sj);
+  out.innerHTML = html;
+}
+
+function runC2(){
+  const out = $('#c2Out');
+  const d = parseNums($('#c2Input').value);
+  if(d.length < 3 || d.length > 8 || d.some(v => !Number.isFinite(v) || v <= 0 || Math.floor(v) !== v)){
+    out.innerHTML = '<div class="result bad">Dữ liệu không hợp lệ: cần 3–8 số nguyên dương (2–7 ma trận), cách nhau bởi dấu phẩy.</div>';
+    c2 = null;
+    return;
+  }
+  const {n, m, h} = mcm(d);
+  c2 = {d, n, m, h, sel:[1, n]};
+  drawC2();
+}
+function setC2(d){
+  $('#c2Input').value = d.join(', ');
+  $$('#c2Presets .chip').forEach(c => {
+    const p = C2_PRESETS[c.dataset.key];
+    c.classList.toggle('active', !!p && sameArr(p.d, d));
+  });
+  runC2();
+}
+(function initC2(){
+  const box = $('#c2Presets');
+  Object.keys(C2_PRESETS).forEach(key => {
+    const p = C2_PRESETS[key];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = p.name; b.dataset.key = key;
+    b.addEventListener('click', () => setC2(p.d));
+    box.appendChild(b);
+  });
+  $('#c2Run').addEventListener('click', runC2);
+  $('#c2Input').addEventListener('keydown', e => { if(e.key === 'Enter') runC2(); });
+  $('#c2Out').addEventListener('click', e => {
+    const td = e.target.closest ? e.target.closest('td.mcell') : null;
+    if(!td || !c2) return;
+    c2.sel = [parseInt(td.dataset.i, 10), parseInt(td.dataset.j, 10)];
+    drawC2();
+  });
+  setC2(C2_PRESETS.goc.d);
+})();
+
+/* ==================== CÂU 3: THAM ĂN ==================== */
+const C3_PRESETS = {
+  goc:      {name:'Đề gốc',       strat:'earliestStart',        data:[[1,10],[2,3],[4,5]]},
+  latest:   {name:'Kết thúc muộn', strat:'latestFinishBackward', data:[[0,1],[1,2],[0,3]]},
+  shortest: {name:'Ngắn nhất',    strat:'shortest',             data:[[0,1],[1,3],[3,4]]},
+  longest:  {name:'Dài nhất',     strat:'longest',              data:[[0,1],[0,2],[1,2]]},
+  ten:      {name:'Bộ 10 đoạn',   strat:'earliestFinish',       data:[[1,4],[3,5],[6,10],[5,7],[3,9],[5,9],[8,11],[8,12],[2,14],[12,16]]}
+};
+const C3_DESC = {
+  earliestStart:        {ok:false, text:'Sắp theo a tăng dần; quét trái → phải, chọn đoạn nếu a ≥ last (thời điểm kết thúc của đoạn cuối đã chọn).'},
+  earliestFinish:       {ok:true,  text:'Sắp theo b tăng dần; quét trái → phải, chọn đoạn nếu a ≥ last. Đây là chiến lược ĐÚNG (chứng minh bằng đổi chỗ).'},
+  latestFinishBackward: {ok:false, text:'Sắp theo b giảm dần (duyệt từ phải sang trái); chọn đoạn nếu b ≤ first (thời điểm bắt đầu của đoạn đã chọn gần nhất bên phải).'},
+  shortest:             {ok:false, text:'Sắp theo độ dài (b − a) tăng dần; quét trái → phải, chọn đoạn nếu a ≥ last.'},
+  longest:              {ok:false, text:'Sắp theo độ dài (b − a) giảm dần; quét trái → phải, chọn đoạn nếu a ≥ last.'},
+  latestStartBackward:  {ok:true,  text:'Sắp theo a giảm dần (duyệt từ phải sang trái); chọn đoạn nếu b ≤ first. Đối xứng của “kết thúc sớm nhất” nên cũng ĐÚNG.'}
+};
+
+function fmtNum(x){
+  return Number.isInteger(x) ? String(x) : String(Math.round(x * 1000) / 1000);
+}
+function ivLabel(it){ return '[' + fmtNum(it.a) + ',' + fmtNum(it.b) + ']'; }
+function parseIntervals(text){
+  const lines = text.split(/\r?\n/);
+  const list = [];
+  for(const line of lines){
+    const s = line.trim();
+    if(!s) continue;
+    const nums = s.replace(/[()\[\]]/g, ' ').split(/[\s,;]+/).filter(x => x !== '');
+    if(nums.length !== 2) return null;
+    const a = Number(nums[0]), b = Number(nums[1]);
+    if(!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    list.push({a, b});
+  }
+  if(list.length < 1 || list.length > 14) return null;
+  if(list.some(it => !(it.a < it.b))) return null;
+  return list;
+}
+function simulateGreedy(strat, intervals){
+  const items = intervals.map((it, id) => ({a:it.a, b:it.b, id}));
+  let arr;
+  const forward = (strat !== 'latestFinishBackward' && strat !== 'latestStartBackward');
+  if(strat === 'earliestStart')            arr = items.slice().sort((x,y) => x.a - y.a || x.b - y.b);
+  else if(strat === 'earliestFinish')      arr = items.slice().sort((x,y) => x.b - y.b || x.a - y.a);
+  else if(strat === 'latestFinishBackward')arr = items.slice().sort((x,y) => y.b - x.b || y.a - x.a);
+  else if(strat === 'shortest')            arr = items.slice().sort((x,y) => (x.b - x.a) - (y.b - y.a) || x.b - y.b);
+  else if(strat === 'longest')             arr = items.slice().sort((x,y) => (y.b - y.a) - (x.b - x.a) || x.a - y.a);
+  else                                     arr = items.slice().sort((x,y) => y.a - x.a || y.b - x.b);
+
+  const steps = [];
+  const chosenIds = new Set();
+  let first = Infinity, last = -Infinity, cnt = 0;
+  for(const it of arr){
+    let ok;
+    if(forward){ ok = it.a >= last; if(ok){ cnt++; last = it.b; } }
+    else       { ok = it.b <= first; if(ok){ cnt++; first = it.a; } }
+    if(ok) chosenIds.add(it.id);
+    steps.push({it, ok, step: ok ? cnt : 0});
+  }
+  const chosen = items.filter(it => chosenIds.has(it.id));
+  return {chosen, steps, chosenIds};
+}
+
+function optimalIntervals(intervals){
+  const n = intervals.length;
+  const arr = intervals.map((it, id) => ({a:it.a, b:it.b, id})).sort((x,y) => x.b - y.b || x.a - y.a);
+  const p = new Array(n + 1).fill(0);
+  for(let i = 1; i <= n; i++){
+    for(let j = i - 1; j >= 1; j--){
+      if(arr[j - 1].b <= arr[i - 1].a){ p[i] = j; break; }
+    }
+  }
+  const dp = new Array(n + 1).fill(0);
+  for(let i = 1; i <= n; i++){
+    dp[i] = Math.max(dp[i - 1], 1 + dp[p[i]]);
+  }
+  const pick = [];
+  let i = n;
+  while(i >= 1){
+    if(1 + dp[p[i]] > dp[i - 1]){ pick.push(arr[i - 1]); i = p[i]; }
+    else i = i - 1;
+  }
+  pick.reverse();
+  return {count: dp[n], items: pick};
+}
+
+function timelineSvg(c3){
+  const {list, chosenIds, stepById} = c3;
+  const n = list.length;
+  let minA = Infinity, maxB = -Infinity;
+  list.forEach(it => { minA = Math.min(minA, it.a); maxB = Math.max(maxB, it.b); });
+  const range = (maxB - minA) || 1;
+  const chartLeft = 104, chartW = 660, rightPad = 16, top = 30, rowH = 30;
+  const width = Math.ceil(chartLeft + chartW + rightPad);
+  const height = top + n * rowH + 10;
+  const X = t => chartLeft + (t - minA) / range * chartW;
+  const stepT = (range <= 16) ? 1 : Math.max(1, Math.ceil(range / 12));
+  const svg = [];
+  svg.push(`<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Biểu đồ thời gian các đoạn">`);
+  // grid + tick labels
+  const firstTick = Math.ceil(minA / stepT) * stepT;
+  for(let t = firstTick; t <= maxB + 1e-9; t += stepT){
+    const x = X(t);
+    svg.push(`<line x1="${x.toFixed(1)}" y1="${top - 6}" x2="${x.toFixed(1)}" y2="${height - 8}" stroke="#e2e8f0" stroke-width="1"/>`);
+    svg.push(`<text x="${x.toFixed(1)}" y="${top - 12}" text-anchor="middle" font-size="11" fill="#64748b" font-family="Consolas, monospace">${fmtNum(t)}</text>`);
+  }
+  svg.push(`<line x1="${chartLeft}" y1="${top - 6}" x2="${chartLeft}" y2="${height - 8}" stroke="#cbd5e1" stroke-width="1"/>`);
+  // rows (giữ thứ tự nhập)
+  list.forEach((it, row) => {
+    const y = top + row * rowH;
+    const picked = chosenIds.has(it.id);
+    const x1 = X(it.a), x2 = X(it.b);
+    const w = Math.max(2, x2 - x1);
+    svg.push(`<text x="8" y="${y + 18}" font-size="12" fill="${picked ? '#0b5e42' : '#64748b'}" font-family="Consolas, monospace">${picked ? '✓ ' : '· '}${esc(ivLabel(it))}</text>`);
+    svg.push(`<rect x="${x1.toFixed(1)}" y="${y + 3}" width="${w.toFixed(1)}" height="20" rx="5" fill="${picked ? '#bfe8d2' : '#f1f5f9'}" stroke="${picked ? '#0f8a5f' : '#cbd5e1'}" stroke-width="${picked ? 1.6 : 1}"/>`);
+    if(picked){
+      const label = '#' + stepById.get(it.id);
+      const tx = Math.min(x1 + w / 2, width - 14);
+      svg.push(`<text x="${tx.toFixed(1)}" y="${y + 17.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5e42" font-family="Segoe UI, sans-serif">${label}</text>`);
+    }
+  });
+  svg.push('</svg>');
+  return svg.join('');
+}
+
+let c3state = null;
+
+function renderC3(){
+  const out = $('#c3Out');
+  const strat = $('#c3Strat').value;
+  const list = parseIntervals($('#c3Input').value);
+  if(!list){
+    out.innerHTML = '<div class="result bad">Dữ liệu không hợp lệ: mỗi dòng một đoạn dạng <code>a, b</code> với <code>a &lt; b</code> (1–14 đoạn).</div>';
+    c3state = null;
+    return;
+  }
+  const sim = simulateGreedy(strat, list);
+  const opt = optimalIntervals(list);
+  const stepById = new Map();
+  sim.steps.forEach(st => { if(st.ok) stepById.set(st.it.id, st.step); });
+  c3state = {list, strat, chosenIds: sim.chosenIds, stepById};
+
+  const desc = C3_DESC[strat];
+  const g = sim.chosen.length, o = opt.count;
+  const chosenStr = sim.chosen.map(ivLabel).join(', ');
+  const optStr = opt.items.map(ivLabel).join(', ');
+  let html = '';
+  html += `<div class="result ${g === o ? 'good' : 'bad'}">`;
+  html += `<b>Chiến lược “${esc(stratName(strat))}”:</b> chọn được <b>${g}</b> đoạn${g ? ' — <code>' + esc(chosenStr) + '</code>' : ''}. `;
+  html += `Tối ưu là <b>${o}</b> đoạn — <code>${esc(optStr)}</code>. `;
+  if(g === o) html += `<b>Trên bộ dữ liệu này greedy đạt tối ưu</b> — nhưng một ví dụ không chứng minh chiến lược luôn đúng; hãy thử bộ dữ liệu khác.`;
+  else html += `<b>KHÔNG tối ưu</b>: greedy được ${g} &lt; tối ưu ${o} → đây là phản ví dụ cho chiến lược.`;
+  html += '</div>';
+  html += `<p class="hint"><b>Cách chạy:</b> ${esc(desc.text)}</p>`;
+
+  html += '<h3>Biểu đồ thời gian</h3><div class="timeline">' + timelineSvg(c3state) + '</div>';
+  html += '<div class="steps" aria-label="Thứ tự xét các đoạn">';
+  sim.steps.forEach(st => {
+    const cls = st.ok ? 'step ok' : 'step no';
+    html += `<span class="${cls}">${st.ok ? '#' + st.step + ' ' : ''}${esc(ivLabel(st.it))}</span>`;
+  });
+  html += '</div>';
+  html += '<p class="hint">Thứ tự trong dãy bước là thứ tự thuật toán xét (với chiến lược duyệt ngược, thứ tự này đi từ phải sang trái). Đoạn gạch ngang = bị loại vì không thỏa điều kiện <code>Feasible</code>.</p>';
+
+  html += '<h3>Bảng đối chiếu</h3><div class="table-wrap"><table><thead><tr><th class="left">Lời giải</th><th>Số đoạn</th><th class="left">Các đoạn được chọn</th></tr></thead><tbody>';
+  html += `<tr><td class="lbl left">Greedy (${esc(stratName(strat))})</td><td>${g}</td><td class="left"><code>${esc(chosenStr)}</code></td></tr>`;
+  html += `<tr><td class="lbl left">Tối ưu (QHĐ trên đoạn)</td><td class="win">${o}</td><td class="left"><code>${esc(optStr)}</code></td></tr>`;
+  html += '</tbody></table></div>';
+  out.innerHTML = html;
+}
+
+function stratName(s){
+  return ({
+    earliestStart:'Bắt đầu sớm nhất', earliestFinish:'Kết thúc sớm nhất',
+    latestFinishBackward:'Kết thúc muộn nhất (duyệt ngược)', shortest:'Ngắn nhất',
+    longest:'Dài nhất', latestStartBackward:'Bắt đầu muộn nhất (duyệt ngược)'
+  })[s] || s;
+}
+
+function setC3(key){
+  const p = C3_PRESETS[key];
+  if(!p) return;
+  $('#c3Input').value = p.data.map(it => it[0] + ',' + it[1]).join('\n');
+  $('#c3Strat').value = p.strat;
+  updateC3Active();
+  renderC3();
+}
+function updateC3Active(){
+  const cur = parseIntervals($('#c3Input').value);
+  const strat = $('#c3Strat').value;
+  $$('#c3Presets .chip').forEach(c => {
+    const p = C3_PRESETS[c.dataset.key];
+    c.classList.toggle('active', !!p && !!cur && p.strat === strat && cur.length === p.data.length && cur.every((it, i) => it.a === p.data[i][0] && it.b === p.data[i][1]));
+  });
+}
+(function initC3(){
+  const box = $('#c3Presets');
+  Object.keys(C3_PRESETS).forEach(key => {
+    const p = C3_PRESETS[key];
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = p.name; b.dataset.key = key;
+    b.addEventListener('click', () => setC3(key));
+    box.appendChild(b);
+  });
+  $('#c3Run').addEventListener('click', () => { updateC3Active(); renderC3(); });
+  $('#c3Strat').addEventListener('change', () => { updateC3Active(); renderC3(); });
+  $('#c3Input').addEventListener('input', updateC3Active);
+  setC3('goc');
+})();
+
+/* ==================== NÚT "LÀM VỚI CÔNG CỤ" Ở ĐỀ MÔ PHỎNG ==================== */
+const LOAD_ACTIONS = {
+  c1A: () => { activateTab('c1'); setC1(C1_PRESETS.A.a); },
+  c1B: () => { activateTab('c1'); setC1(C1_PRESETS.B.a); },
+  c2A: () => { activateTab('c2'); setC2(C2_PRESETS.A.d); },
+  c2B: () => { activateTab('c2'); setC2(C2_PRESETS.B.d); },
+  c3latest: () => { activateTab('c3'); setC3('latest'); },
+  c3short:  () => { activateTab('c3'); setC3('shortest'); }
+};
+$$('[data-load]').forEach(b => b.addEventListener('click', () => {
+  const fn = LOAD_ACTIONS[b.dataset.load];
+  if(fn) fn();
+}));
+
+/* ==================== TRẮC NGHIỆM NHANH ==================== */
+const QUIZ = [
+  {
+    q: 'Trong thuật toán chia để trị tìm dãy con liên tiếp có tổng lớn nhất, <code>MaxLeft(l, mid)</code> là gì?',
+    options: [
+      'Tổng lớn nhất của một dãy con bất kỳ trong <code>a[l..mid]</code>',
+      'Tổng lớn nhất của một dãy con <b>kết thúc tại mid</b> (quét từ mid sang trái)',
+      'Tổng lớn nhất của một dãy con bắt đầu tại <code>l</code>',
+      'Tổng của toàn bộ đoạn <code>a[l..mid]</code>'
+    ],
+    correct: 1,
+    exp: '<code>wM = MaxLeft + MaxRight</code> phải là tổng của đoạn <b>dính</b> vào mid: <code>MaxLeft</code> kết thúc tại <code>mid</code>, <code>MaxRight</code> bắt đầu tại <code>mid + 1</code>.'
+  },
+  {
+    q: 'Độ phức tạp thời gian của thuật toán chia để trị giải bài toán dãy con lớn nhất là:',
+    options: ['<code>Θ(n)</code>', '<code>Θ(n log n)</code>', '<code>Θ(n²)</code>', '<code>Θ(log n)</code>'],
+    correct: 1,
+    exp: '<code>T(n) = 2T(n/2) + Θ(n)</code> (bước kết hợp quét mỗi dãy một lần để tính <code>MaxLeft</code>, <code>MaxRight</code>) → theo Master theorem: <code>Θ(n log n)</code>.'
+  },
+  {
+    q: 'Với <code>a = [−3, −1, −4, −2]</code> và <b>không</b> cho phép dãy rỗng, thuật toán trả về giá trị nào?',
+    options: ['<code>0</code>', '<code>−1</code>', '<code>−2</code>', '<code>−10</code>'],
+    correct: 1,
+    exp: 'Dãy tối ưu là <code>[2]</code> (giá trị <code>−1</code>). Nếu khởi tạo <code>MaxLeft = MaxRight = 0</code> sẽ cho kết quả sai <code>0</code>; không cho phép dãy rỗng thì phải khởi tạo <code>−∞</code>.'
+  },
+  {
+    q: 'Công thức quy hoạch động (Kadane) cho <code>e_i</code> = tổng lớn nhất của dãy con <b>kết thúc tại a<sub>i</sub></b> là:',
+    options: [
+      '<code>e_i = max(a_i, e_{i−1} + a_i)</code>',
+      '<code>e_i = e_{i−1} + a_i</code>',
+      '<code>e_i = max(e_{i−1}, a_i)</code>',
+      '<code>e_i = max(0, a_i)</code>'
+    ],
+    correct: 0,
+    exp: 'Dãy con kết thúc tại <code>a_i</code> hoặc chỉ gồm <code>a_i</code>, hoặc nối <code>a_i</code> vào dãy tốt nhất kết thúc tại <code>a_{i−1}</code>. Kết quả là <code>s_n</code> với <code>s_i = max(s_{i−1}, e_i)</code>; thời gian <code>O(n)</code>.'
+  },
+  {
+    q: 'Trong bài toán nhân chuỗi ma trận, <code>m[i, j]</code> lưu giá trị gì?',
+    options: [
+      'Số phép nhân vô hướng ít nhất để tính <code>M_i…M_j</code>',
+      'Vị trí <code>k</code> tách tối ưu của đoạn <code>M_i…M_j</code>',
+      'Kích thước của ma trận kết quả <code>M_i…M_j</code>',
+      'Số cách đặt ngoặc cho <code>M_i…M_j</code>'
+    ],
+    correct: 0,
+    exp: '<code>m[i, j]</code> là chi phí tối ưu; còn <code>h[i, j] = k</code> mới là vị trí tách tối ưu dùng để truy vết. Kích thước kết quả là <code>d<sub>i−1</sub> × d<sub>j</sub></code>.'
+  },
+  {
+    q: 'Thứ tự điền bảng <code>m</code> trong quy hoạch động nhân chuỗi ma trận là:',
+    options: [
+      'Theo hàng, từ trên xuống dưới',
+      'Theo đường chéo <code>j − i = 1, 2, …, n − 1</code>',
+      'Theo cột, từ trái sang phải',
+      'Theo thứ tự bất kỳ vì các ô không phụ thuộc nhau'
+    ],
+    correct: 1,
+    exp: 'Mỗi ô <code>m[i, j]</code> cần <code>m[i, k]</code> và <code>m[k+1, j]</code> đều là đoạn ngắn hơn, nên phải điền theo độ dài đoạn tăng dần (đường chéo).'
+  },
+  {
+    q: 'Với <code>d = (10, 20, 5, 15, 25, 10)</code>, <code>m[1, 5]</code> bằng bao nhiêu?',
+    options: ['<code>4625</code>', '<code>4255</code>', '<code>6125</code>', '<code>9750</code>'],
+    correct: 0,
+    exp: '<code>h[1,5] = 2</code>, <code>h[3,5] = 4</code> → <code>((M₁M₂)((M₃M₄)M₅))</code>: <code>1000 + 1875 + 1250 + 500 = 4625</code>. (4255 là đáp án của đề mẫu <code>d = (5, 11, 30, 10, 13, 7)</code>.)'
+  },
+  {
+    q: 'Với <code>d = (40, 20, 30, 10, 30)</code>, cách đặt ngoặc tối ưu là:',
+    options: [
+      '<code>((M₁M₂)M₃)M₄</code>',
+      '<code>M₁(M₂(M₃M₄))</code>',
+      '<code>((M₁(M₂M₃))M₄)</code>',
+      '<code>(M₁M₂)(M₃M₄)</code>'
+    ],
+    correct: 2,
+    exp: '<code>m[1,4] = 26000</code> với <code>((M₁(M₂M₃))M₄)</code> = <code>6000 + 8000 + 12000</code>. Nhân trái sang phải tốn 48000, phải sang trái tốn 51000 → không phải lúc nào “nhân từ trái sang phải” cũng tối ưu.'
+  },
+  {
+    q: 'Số cách đặt ngoặc cho một tích <code>n</code> ma trận (số Catalan) tăng như thế nào theo <code>n</code>?',
+    options: ['<code>O(n²)</code>', '<code>O(n³)</code>', 'Hàm mũ, xấp xỉ <code>4<sup>n</sup> / n<sup>3/2</sup></code>', '<code>O(n log n)</code>'],
+    correct: 2,
+    exp: '<code>T(1) = 1, T(2) = 1, T(3) = 2, T(4) = 5, T(5) = 14, T(6) = 42</code> — tăng theo hàm mũ. Vì vậy vét cạn không khả thi, còn quy hoạch động chỉ mất <code>O(n³)</code>.'
+  },
+  {
+    q: 'Trong bài toán chọn tập đoạn không giao nhau có lực lượng lớn nhất, chiến lược tham ăn nào <b>đúng</b>?',
+    options: [
+      'Chọn đoạn bắt đầu sớm nhất',
+      'Chọn đoạn kết thúc sớm nhất',
+      'Chọn đoạn ngắn nhất',
+      'Chọn đoạn kết thúc muộn nhất'
+    ],
+    correct: 1,
+    exp: 'Chọn đoạn kết thúc sớm nhất (<code>sắp b tăng, chọn nếu a ≥ last</code>) và chứng minh bằng đổi chỗ: đoạn kết thúc sớm nhất luôn có thể thay cho đoạn đầu của lời giải tối ưu. “Bắt đầu muộn nhất duyệt ngược” cũng đúng (đối xứng).'
+  },
+  {
+    q: 'Bộ đoạn nào là phản ví dụ cho chiến lược “chọn đoạn kết thúc muộn nhất” (duyệt ngược)?',
+    options: [
+      '<code>[1,10], [2,3], [4,5]</code>',
+      '<code>[0,1], [1,2], [0,3]</code>',
+      '<code>[0,1], [1,3], [3,4]</code>',
+      '<code>[0,1], [0,2], [1,2]</code>'
+    ],
+    correct: 1,
+    exp: 'Với <code>[0,1], [1,2], [0,3]</code>: greedy chọn <code>[0,3]</code> (kết thúc muộn nhất) → được 1 đoạn; tối ưu là <code>[0,1], [1,2]</code> → 2 đoạn. Các bộ còn lại lần lượt là phản ví dụ cho “bắt đầu sớm nhất”, “ngắn nhất”, “dài nhất”.'
+  },
+  {
+    q: 'Chiến lược “chọn đoạn <b>bắt đầu muộn nhất</b> và duyệt từ phải sang trái” thì sao?',
+    options: [
+      'Sai, phản ví dụ <code>[0,1], [1,2], [0,3]</code>',
+      'Đúng, vì đối xứng với chiến lược kết thúc sớm nhất',
+      'Đúng, nhưng độ phức tạp <code>O(n²)</code>',
+      'Chỉ đúng khi các đoạn đôi một rời nhau'
+    ],
+    correct: 1,
+    exp: 'Sắp theo <code>a</code> giảm dần, duyệt ngược và chọn đoạn có <code>b ≤ first</code> là phiên bản đối xứng của “kết thúc sớm nhất” — cũng đúng và <code>O(n log n)</code>. Đừng nhầm với “kết thúc muộn nhất” (sai).'
+  },
+  {
+    q: 'Với <code>[0,1], [1,3], [3,4]</code> (tiếp xúc đầu mút được chọn cả hai), chiến lược “chọn đoạn ngắn nhất” cho kết quả bao nhiêu đoạn?',
+    options: ['1 đoạn', '2 đoạn', '3 đoạn', '0 đoạn'],
+    correct: 1,
+    exp: 'Sắp theo độ dài tăng: <code>[0,1]</code> và <code>[3,4]</code> (cùng dài 1), rồi <code>[1,3]</code> (dài 2). Greedy chọn <code>[0,1]</code> (<code>last = 1</code>), rồi <code>[3,4]</code> (<code>3 ≥ 1</code>, <code>last = 4</code>); đến <code>[1,3]</code> thì <code>1 &lt; 4</code> nên bị loại → được 2 đoạn. Tối ưu là cả 3 đoạn <code>[0,1], [1,3], [3,4]</code>. Đây là phản ví dụ cho chiến lược “ngắn nhất”.'
+  },
+  {
+    q: 'Độ phức tạp thời gian của thuật toán tham ăn chọn đoạn kết thúc sớm nhất là:',
+    options: ['<code>O(n)</code>', '<code>O(n log n)</code>', '<code>O(n²)</code>', '<code>O(2<sup>n</sup>)</code>'],
+    correct: 1,
+    exp: 'Sắp xếp <code>n</code> đoạn theo thời điểm kết thúc mất <code>O(n log n)</code>, sau đó quét một lượt <code>O(n)</code> → tổng <code>O(n log n)</code>.'
+  },
+  {
+    q: 'Nếu mỗi đoạn có lợi nhuận <code>w_i</code> và cần chọn tập không giao có tổng lợi nhuận lớn nhất thì nên dùng:',
+    options: [
+      'Greedy chọn đoạn kết thúc sớm nhất',
+      'Greedy chọn đoạn ngắn nhất',
+      'Quy hoạch động <code>OPT(j) = max(OPT(j−1), w_j + OPT(p(j)))</code>',
+      'Vét cạn mọi tập con, <code>O(n!)</code>'
+    ],
+    correct: 2,
+    exp: 'Bản có trọng số thì greedy kết thúc sớm nhất sai (ví dụ <code>[1,4]</code> lợi nhuận 10 thua <code>[1,2], [3,4]</code> mỗi đoạn 2 → greedy được 4). Phải dùng QHĐ với <code>p(j)</code> là chỉ số đoạn cuối cùng kết thúc ≤ <code>a_j</code>; sau khi sắp xếp mất <code>O(n log n)</code>.'
+  },
+  {
+    q: 'Trong “Job sequencing with deadlines” (mỗi việc có deadline và lợi nhuận), nguyên tắc của thuật toán tham ăn là:',
+    options: [
+      'Sắp việc theo deadline tăng dần rồi xếp liên tiếp',
+      'Sắp việc theo lợi nhuận giảm dần, mỗi việc xếp vào khoảng thời gian trống muộn nhất còn trống ≤ deadline của nó',
+      'Sắp việc theo thời gian xử lý ngắn nhất',
+      'Sắp việc theo lợi nhuận tăng dần để nhét nhiều việc nhất'
+    ],
+    correct: 1,
+    exp: 'Xét việc theo lợi nhuận giảm dần; mỗi việc được đặt vào slot trống muộn nhất có thể (≤ deadline) để chừa chỗ cho các việc khác. Ví dụ <code>J1(2,100), J2(1,19), J3(2,27), J4(1,25), J5(3,15)</code> → <code>{J1, J3, J5}</code>, lợi nhuận 142.'
+  }
+];
+
+let quizAnswered = new Array(QUIZ.length).fill(null);
+
+function updateQuizScore(){
+  const done = quizAnswered.filter(x => x !== null).length;
+  const correct = quizAnswered.reduce((acc, x, i) => acc + (x === QUIZ[i].correct ? 1 : 0), 0);
+  const el = $('#quizScore');
+  el.textContent = 'Đúng ' + correct + '/' + done;
+  if(done === QUIZ.length && correct === QUIZ.length){
+    el.textContent = 'Đúng ' + correct + '/' + done + ' — hoàn hảo!';
+  }
+}
+
+function answerQuiz(qi, oi){
+  if(quizAnswered[qi] !== null) return;
+  const q = QUIZ[qi];
+  quizAnswered[qi] = oi;
+  $$('.opt[data-qi="' + qi + '"]').forEach(btn => {
+    const i = parseInt(btn.dataset.oi, 10);
+    btn.disabled = true;
+    if(i === q.correct) btn.classList.add('correct');
+    if(i === oi && oi !== q.correct) btn.classList.add('wrong');
+  });
+  const exp = document.getElementById('exp' + qi);
+  if(exp) exp.classList.add('show');
+  updateQuizScore();
+}
+
+function renderQuiz(){
+  const box = $('#quizList');
+  box.innerHTML = '';
+  QUIZ.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'qcard';
+    let h = '<div class="qtext"><span class="num">Câu ' + (qi + 1) + '</span>' + q.q + '</div>';
+    q.options.forEach((opt, oi) => {
+      h += '<button class="opt" type="button" data-qi="' + qi + '" data-oi="' + oi + '"><span class="letter">' + 'ABCD'[oi] + '.</span>' + opt + '</button>';
+    });
+    h += '<div class="exp" id="exp' + qi + '"><b>Giải thích:</b> ' + q.exp + '</div>';
+    card.innerHTML = h;
+    box.appendChild(card);
+  });
+  $$('.opt', box).forEach(btn => {
+    btn.addEventListener('click', () => answerQuiz(parseInt(btn.dataset.qi, 10), parseInt(btn.dataset.oi, 10)));
+  });
+  updateQuizScore();
+}
+
+$('#quizReset').addEventListener('click', () => {
+  quizAnswered = new Array(QUIZ.length).fill(null);
+  renderQuiz();
+});
+renderQuiz();
+
+})();
+</script>
+</body>
+</html>
