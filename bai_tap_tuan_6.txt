@@ -1,0 +1,29 @@
+def function(n):
+	count = 0
+	for i in range(n/2, n):stop - 1
+		j = 1
+		while j+ n/2 <= n:
+			j = j*2
+			break
+	print(count)
+
+n = 1
+count = 0
+print(count = 0)
+
+n = 2
+count = 0
+print(count = 0)
+
+n = 3
+count = 0
+j = 1
+j + n/2 <= n: true =>
+	j = 2
+	break
+print(count = 0)
+
+n = 4
+count = 0
+j
+tuần 6 học chia để trị
